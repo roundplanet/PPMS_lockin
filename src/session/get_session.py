@@ -129,10 +129,10 @@ def create_configuration_dataclass(w: DAQServerWidget) -> Configuration:
     configuration.sampling_rate: float = w.sampling_rate_dsb.value()
     if w.configure_node_dialog is not None:
         configuration.selected_header_nodes: list[str] = [
-            node.path for node in w.configure_node_dialog.get_only_header_checked_nodes()
+            node.path_sort_key for node in w.configure_node_dialog.get_only_header_checked_nodes()
         ]
         configuration.selected_streaming_nodes: list[str] = [
-            node.path for node in w.configure_node_dialog.get_only_checked_nodes()
+            node.path_sort_key for node in w.configure_node_dialog.get_only_checked_nodes()
         ]
     return configuration
 
@@ -191,7 +191,7 @@ def create_header_table_entry_dataclass(
     """
 
     header_table_entry: HeaderTableEntry = HeaderTableEntry()
-    header_table_entry.node_path: str = node.path
+    header_table_entry.node_path: str = node.path_sort_key
     header_table_entry.save_name: str = custom_name
     return header_table_entry
 
@@ -217,7 +217,7 @@ def create_streaming_table_entry_dataclass(
     """
 
     streaming_table_entry: StreamingTableEntry = StreamingTableEntry()
-    streaming_table_entry.node_path: str = node.path
+    streaming_table_entry.node_path: str = node.path_sort_key
     streaming_table_entry.save_name: str = custom_name
     streaming_table_entry.std_dev_selected: bool = std_dev_selected
     streaming_table_entry.len_selected: bool = len_selected

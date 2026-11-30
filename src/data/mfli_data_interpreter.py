@@ -142,7 +142,7 @@ class MFLIDataInterpreter:
             Raises
             ------
             ValueError
-                If a type from a node is not knwon.
+                If a type from a node is not known.
             """
 
             if "Integer" in node_type:

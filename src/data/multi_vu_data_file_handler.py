@@ -195,14 +195,14 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         result: str = ""
         for node in self.nodes_in_header:
             if "Integer" in node.node_type:
-                value: int = int(self.daq.getInt(node.path))
+                value: int = int(self.daq.getInt(node.path_sort_key))
             elif "Double" in node.node_type:
-                value: float = float(self.daq.getDouble(node.path))
+                value: float = float(self.daq.getDouble(node.path_sort_key))
             elif "String" in node.node_type:
-                value: str = str(self.daq.getString(node.path))
+                value: str = str(self.daq.getString(node.path_sort_key))
             else:
                 raise ValueError(f"Unknown node type: {node.node_type}")
-            name: str = self.nodes_save_names.get(node, node.path)
+            name: str = self.nodes_save_names.get(node, node.path_sort_key)
             result: str = f"{result}\nINFO, {name}, {value}"
         return result
 

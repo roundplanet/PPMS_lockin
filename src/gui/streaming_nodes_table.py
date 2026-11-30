@@ -69,12 +69,12 @@ class StreamingNodesTable(QTableWidget):
 
         self.blockSignals(True)
         self.insertRow(row)
-        header: QTableWidgetItem = QTableWidgetItem(node.path)
+        header: QTableWidgetItem = QTableWidgetItem(node.path_sort_key)
         header.setData(Qt.ItemDataRole.UserRole, node)
         self.setVerticalHeaderItem(row, header)
 
         self.setCellWidget(row, 0, QLineEdit())
-        self.cellWidget(row, 0).setText(node.path)
+        self.cellWidget(row, 0).setText(node.path_sort_key)
         if "Stream" in node.properties:
             self.setCellWidget(row, 1, QCheckBox())
             self.setCellWidget(row, 2, QCheckBox())
@@ -160,11 +160,11 @@ class StreamingNodesTable(QTableWidget):
 
         for row in reversed(range(self.rowCount())):
             node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
-            if node.path not in [new_node.path for new_node in new_nodes]:
+            if node.path_sort_key not in [new_node.path_sort_key for new_node in new_nodes]:
                 self.removeRow(row)
 
         for node in new_nodes:
-            if node.path not in [comp_node.path for comp_node in self.nodes]:
+            if node.path_sort_key not in [node.path_sort_key for node in self.nodes]:
                 self.add_row(node)
 
         self.nodes: list[MFLILeafNodeInfo] = new_nodes

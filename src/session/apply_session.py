@@ -134,9 +134,9 @@ def load_configuration_dataclass(configuration: Configuration, w: DAQServerWidge
 
     for leaf_item in w.configure_node_dialog._leaf_items():  # pylint: disable=protected-access
         node: MFLILeafNodeInfo = leaf_item.data(0, DATA_ROLE)
-        if node.path in configuration.selected_header_nodes:
+        if node.path_sort_key in configuration.selected_header_nodes:
             leaf_item.setCheckState(1, CHECKED)
-        if node.path in configuration.selected_streaming_nodes:
+        if node.path_sort_key in configuration.selected_streaming_nodes:
             leaf_item.setCheckState(0, CHECKED)
 
 
@@ -186,7 +186,7 @@ def load_header_table_entry_dataclass(
     """
 
     used_header_nodes: dict[str, MFLILeafNodeInfo] = {
-        node.path: node for node in w.configure_node_dialog.get_only_header_checked_nodes()
+        node.path_sort_key: node for node in w.configure_node_dialog.get_only_header_checked_nodes()
     }
     node_path: str = header_table_entry.node_path
     save_name: str = header_table_entry.save_name
@@ -220,7 +220,7 @@ def load_streaming_table_entry_dataclass(
     """
 
     used_streaming_nodes: dict[str, MFLILeafNodeInfo] = {
-        node.path: node for node in w.configure_node_dialog.get_only_checked_nodes()
+        node.path_sort_key: node for node in w.configure_node_dialog.get_only_checked_nodes()
     }
     node_path: str = streaming_table_entry.node_path
     save_name: str = streaming_table_entry.save_name

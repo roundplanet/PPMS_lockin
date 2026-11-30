@@ -65,12 +65,12 @@ class HeaderNodesTable(QTableWidget):
 
         self.blockSignals(True)
         self.insertRow(row)
-        header = QTableWidgetItem(node.path)
+        header = QTableWidgetItem(node.path_sort_key)
         header.setData(Qt.ItemDataRole.UserRole, node)
         self.setVerticalHeaderItem(row, header)
 
         self.setCellWidget(row, 0, QLineEdit())
-        self.cellWidget(row, 0).setText(node.path)
+        self.cellWidget(row, 0).setText(node.path_sort_key)
 
     def generate_save_dict(self) -> dict[MFLILeafNodeInfo, str]:
         """
@@ -109,11 +109,11 @@ class HeaderNodesTable(QTableWidget):
 
         for row in reversed(range(self.rowCount())):
             node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
-            if node.path not in [new_node.path for new_node in new_nodes]:
+            if node.path_sort_key not in [new_node.path_sort_key for new_node in new_nodes]:
                 self.removeRow(row)
 
         for node in new_nodes:
-            if node.path not in [comp_node.path for comp_node in self.nodes]:
+            if node.path_sort_key not in [comp_node.path_sort_key for comp_node in self.nodes]:
                 self.add_row(node)
 
         self.nodes: list[MFLILeafNodeInfo] = new_nodes

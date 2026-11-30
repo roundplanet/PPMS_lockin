@@ -14,7 +14,8 @@ from PyQt6 import uic
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
 from zhinst.core import ziDAQServer, errors
 
-from ..data.mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
+# from ..data.mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
+from ..data.mfli_node_container import MFLINodeContainer
 from .select_nodes_to_log_dialog import SelectNodesToLogDialog
 from .header_nodes_table import HeaderNodesTable
 from .streaming_nodes_table import StreamingNodesTable
@@ -58,7 +59,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
             self,
         )
 
-        self.node_container: MFLILeafNodeInfoContainer = MFLILeafNodeInfoContainer()
+        self.node_container: MFLILeafNodeInfoContainer = MFLINodeContainer()
         self.daq: ziDAQServer | None = None
         self.connected: bool = False
         self.connect_pb.clicked.connect(self.toggle_connection)

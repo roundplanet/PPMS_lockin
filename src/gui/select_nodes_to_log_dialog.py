@@ -92,7 +92,7 @@ class SelectNodesToLogDialog(QDialog):
         for item in self._leaf_items():
             self.old.update(
                 {
-                    item.data(0, DATA_ROLE).path[1:]: (
+                    item.data(0, DATA_ROLE).path_sort_key[1:]: (
                         item.checkState(0),
                         item.checkState(1),
                     )
@@ -107,10 +107,10 @@ class SelectNodesToLogDialog(QDialog):
             if "Read" in node.properties:
                 parent: QTreeWidgetItem = self.tree.invisibleRootItem()
                 key: str = ""
-                for index, part in enumerate(node.path[1:].split("/")):
+                for index, part in enumerate(node.path_sort_key[1:].split("/")):
                     key: str = f"{key}/{part}" if key else part
                     if key not in self.tree_items:
-                        if index == len(node.path[1:].split("/")) - 1:
+                        if index == len(node.path_sort_key[1:].split("/")) - 1:
                             item: QTreeWidgetItem = QTreeWidgetItem(
                                 parent, [part, "", node.node_type, node.unit, node.description]
                             )

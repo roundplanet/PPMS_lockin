@@ -70,6 +70,8 @@ class HeaderBoxDelegate(QStyledItemDelegate):
             option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
         elif "Element of" in index.siblingAtColumn(2).data(Qt.ItemDataRole.DisplayRole):
             option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+        elif "Custom polar" in index.siblingAtColumn(2).data(Qt.ItemDataRole.DisplayRole):
+            option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
 
     def editorEvent(  # pylint: disable=invalid-name
         self,
