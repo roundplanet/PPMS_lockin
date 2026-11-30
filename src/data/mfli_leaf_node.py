@@ -91,6 +91,15 @@ class MFLILeafNode(MFLIAbstractNode):
         return self.nodes[0].node_type
 
     @cached_property
+    def node_type_casting(self) -> int | float:
+        if "Integer" in self.node_type:
+            return int
+        if "Double" in self.node_type:
+            return float
+        if "Element" in self.node_type:
+            return float
+
+    @cached_property
     def properties(self) -> str:
         """
         The properties of the node, e.g. Read, Write, Setting or Streaming or a combination

@@ -69,6 +69,10 @@ class MFLIDemodPolarPhaseNode:
         return "Custom polar amplitude node"
 
     @cached_property
+    def node_type_casting(self) -> float:
+        return float
+
+    @cached_property
     def properties(self) -> str:
         return "Read, Streaming"
 

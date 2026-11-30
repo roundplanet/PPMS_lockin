@@ -45,6 +45,10 @@ class MFLIAbstractNode:
         raise NotImplementedError
 
     @cached_property
+    def node_type_casting(self) -> int | float:
+        raise NotImplementedError
+
+    @cached_property
     def properties(self) -> str:
         raise NotImplementedError
 
