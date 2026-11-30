@@ -12,38 +12,29 @@ from functools import cached_property
 if TYPE_CHECKING:
     import numpy as np
     from .mfli_node_info import MFLINodeInfo
-    from .mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
+    from .mfli_node_container import MFLINodeContainer
 
 
-class AbstractMFLINode:
+class MFLIAbstractNode:
 
-    def __init__(self, mfli_node_infos: tuple[MFLINodeInfo] | None = None) -> None:
-        self.mfli_node_infos: tuple[MFLINodeInfo] = mfli_node_infos or ()
+    def __init__(self, nodes: tuple[MFLINodeInfo | MFLIAbstractNode] | None = None) -> None:
+        self.nodes: tuple[MFLINodeInfo | MFLIAbstractNode] = nodes or ()
 
     @classmethod
-    def populate_container(cls, container: MFLILeafNodeInfoContainer):
+    def populate_container(cls, container: MFLINodeContainer):
         raise NotImplementedError
 
     @cached_property
     def paths(self) -> list[str]:
-        result: list[str] = []
-        for node in self.mfli_node_infos:
-            result.append(node.path)
-        return result
+        raise NotImplementedError
 
     @cached_property
     def paths_subscribable(self) -> list[str]:
-        result: list[str] = []
-        for node in self.mfli_node_infos:
-            result.append(node.path)
-        return result
+        raise NotImplementedError
 
     @cached_property
     def paths_streaming(self) -> list[str]:
-        result: list[str] = []
-        for node in self.mfli_node_infos:
-            result.append(node.path + "/value")
-        return result
+        raise NotImplementedError
 
     @cached_property
     def path_sort_key(self) -> str:
@@ -62,8 +53,12 @@ class AbstractMFLINode:
         raise NotImplementedError
 
     @cached_property
+    def description(self) -> str:
+        raise NotImplementedError
+
+    @cached_property
     def readable(self) -> str:
         raise NotImplementedError
 
-    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float:
+    def extract_output(self, flat_dict: dict) -> np.ndarray | float:
         raise NotImplementedError
