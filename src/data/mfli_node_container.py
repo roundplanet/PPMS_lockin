@@ -13,27 +13,31 @@ import json
 if TYPE_CHECKING:
     from zhinst.core import ziDAQServer
 
-    from .abstract_mfli_node import AbstractMFLINode
+    from .mfli_abstract_node import MFLIAbstractNode
 
 from .mfli_leaf_node import MFLILeafNode
+from .mfli_demod_polar_amplitude_node import MFLIDemodPolarAmplitudeNode
+from .mfli_demod_polar_phase_node import MFLIDemodPolarPhaseNode
 
 
 class MFLINodeContainer:
 
     def __init__(self):
-        self._container: list[AbstractMFLINode] = []
+        self._container: list[MFLIAbstractNode] = []
 
-    def add(self, mfli_node: AbstractMFLINode, do_sorting: bool = False) -> None:
+    def add(self, mfli_node: MFLIAbstractNode, do_sorting: bool = False) -> None:
         if mfli_node not in self._container:
             self._container.append(mfli_node)
         if do_sorting:
             self.sort_by_path()
 
     def fill(self, daq: ziDAQServer) -> None:
-        self._container: list[AbstractMFLINode] = []
+        self._container: list[MFLIAbstractNode] = []
         daq_list_nodes_json: str = daq.listNodesJSON("/*")
 
         MFLILeafNode.populate_container(self, daq_list_nodes_json)
+        MFLIDemodPolarAmplitudeNode.populate_container(self)
+        MFLIDemodPolarPhaseNode.populate_container(self)
 
         self.sort_by_path()
 
@@ -61,7 +65,7 @@ class MFLINodeContainer:
         result: list[str] = []
         for node in self._container:
             result += node.paths_subscribable
-        return list(set(result))
+        return list(dict.fromkeys(result))
 
     def get_paths(self) -> list[str]:
         """
@@ -76,7 +80,7 @@ class MFLINodeContainer:
         result: list[str] = []
         for node in self._container:
             result += node.paths
-        return list(set(result))
+        return list(dict.fromkeys(result))
 
     def __iter__(self) -> iter:
         """

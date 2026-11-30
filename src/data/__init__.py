@@ -13,4 +13,4 @@ from .multi_vu_data_file_handler import MultiVuDataFileHandler
 
 from .mfli_leaf_node import MFLILeafNode
 from .mfli_node_container import MFLINodeContainer
-from .abstract_mfli_node import AbstractMFLINode
+from .mfli_abstract_node import MFLIAbstractNode

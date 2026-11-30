@@ -104,7 +104,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
             host: str = self.host_le.text()
             port: str = self.port_le.text()
             try:
-                self.daq: ziDAQServer = ziDAQServer(host, int(port), 6)
+                self.daq: ziDAQServer = ziDAQServer(host, int(port), 6, allow_version_mismatch=True)
                 self.node_container.fill(self.daq)
                 self.configure_node_dialog: SelectNodesToLogDialog = SelectNodesToLogDialog(
                     self.node_container, self.daq

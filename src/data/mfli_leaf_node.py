@@ -17,15 +17,14 @@ if TYPE_CHECKING:
     from .mfli_node_container import MFLINodeContainer
 
 from .mfli_node_info import MFLINodeInfo
-from .abstract_mfli_node import AbstractMFLINode
+from .mfli_abstract_node import MFLIAbstractNode
 
 
-class MFLILeafNode(AbstractMFLINode):
+class MFLILeafNode(MFLIAbstractNode):
 
     def __init__(self, mfli_node_info: MFLINodeInfo, composite_field: str = "") -> None:
         super().__init__((mfli_node_info,))
         self.composite_field: str = composite_field
-        print(type(self.mfli_node_infos))
 
     @classmethod
     def populate_container(cls, container: MFLINodeContainer, daq_list_nodes_json: str) -> None:
@@ -47,7 +46,7 @@ class MFLILeafNode(AbstractMFLINode):
     @cached_property
     def paths(self) -> list[str]:
         result: list[str] = []
-        for node in self.mfli_node_infos:
+        for node in self.nodes:
             if self.composite:
                 result.append(node.path + "/" + self.composite_field)
             else:
@@ -56,12 +55,15 @@ class MFLILeafNode(AbstractMFLINode):
 
     @cached_property
     def paths_subscribable(self) -> list[str]:
-        return super().paths_subscribable
+        result: list[str] = []
+        for node in self.nodes:
+            result.append(node.path)
+        return result
 
     @cached_property
     def paths_streaming(self) -> list[str]:
         result: list[str] = []
-        for node in self.mfli_node_infos:
+        for node in self.nodes:
             if self.composite:
                 result.append(node.path)
             else:
@@ -70,7 +72,6 @@ class MFLILeafNode(AbstractMFLINode):
 
     @cached_property
     def path_sort_key(self) -> str:
-        print("see:\t" + self.paths[0])
         return self.paths[0]
 
     @cached_property
@@ -86,8 +87,8 @@ class MFLILeafNode(AbstractMFLINode):
         """
 
         if self.composite:
-            return f"Element of {self.mfli_node_infos[0].node_type}"
-        return self.mfli_node_infos[0].node_type
+            return f"Element of {self.nodes[0].node_type}"
+        return self.nodes[0].node_type
 
     @cached_property
     def properties(self) -> str:
@@ -101,7 +102,7 @@ class MFLILeafNode(AbstractMFLINode):
             The properties of the node.
         """
 
-        return self.mfli_node_infos[0].properties
+        return self.nodes[0].properties
 
     @cached_property
     def unit(self) -> str:
@@ -114,7 +115,7 @@ class MFLILeafNode(AbstractMFLINode):
             The unit of the value of the node.
         """
 
-        return self.mfli_node_infos[0].unit
+        return self.nodes[0].unit
 
     @cached_property
     def description(self) -> str:
@@ -127,7 +128,7 @@ class MFLILeafNode(AbstractMFLINode):
             A brief description of the node.
         """
 
-        return self.mfli_node_infos[0].description
+        return self.nodes[0].description
 
     @cached_property
     def readable(self) -> bool:
@@ -140,7 +141,7 @@ class MFLILeafNode(AbstractMFLINode):
             True if the node is readable, False if otherwise.
         """
 
-        return self.mfli_node_infos[0].readable
+        return self.nodes[0].readable
 
     @cached_property
     def composite(self) -> bool:
@@ -155,7 +156,7 @@ class MFLILeafNode(AbstractMFLINode):
             like Integer, Double or String.
         """
 
-        return self.mfli_node_infos[0].composite
+        return self.nodes[0].composite
 
-    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float:
+    def extract_output(self, flat_dict: dict) -> np.ndarray | float | int | str:
         return flat_dict[self.paths[0]]
