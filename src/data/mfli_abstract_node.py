@@ -9,8 +9,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from functools import cached_property
 
+import numpy as np
+
 if TYPE_CHECKING:
-    import numpy as np
     from .mfli_node_info import MFLINodeInfo
     from .mfli_node_container import MFLINodeContainer
 
@@ -63,6 +64,12 @@ class MFLIAbstractNode:
     @cached_property
     def readable(self) -> str:
         raise NotImplementedError
+
+    def compute_mean(self, output: np.ndarray) -> float:
+        return np.mean(output)
+
+    def compute_std(self, output: np.ndarray) -> float:
+        return np.std(output)
 
     def extract_output(self, flat_dict: dict) -> np.ndarray | float:
         raise NotImplementedError

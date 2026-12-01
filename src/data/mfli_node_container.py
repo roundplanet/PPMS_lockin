@@ -34,6 +34,8 @@ class MFLINodeContainer:
     def fill(self, daq: ziDAQServer) -> None:
         self._container: list[MFLIAbstractNode] = []
         daq_list_nodes_json: str = daq.listNodesJSON("/*")
+        if daq_list_nodes_json[-4:] == ",\n}\n":
+            daq_list_nodes_json = daq_list_nodes_json[:-4] + daq_list_nodes_json[-3:]
 
         MFLILeafNode.populate_container(self, daq_list_nodes_json)
         MFLIDemodPolarAmplitudeNode.populate_container(self)

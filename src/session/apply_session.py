@@ -157,15 +157,15 @@ def load_save_settings_dataclass(save_settings: SaveSettings, w: DAQServerWidget
     """
 
     w.filename_suffix_le.setText(save_settings.filename_suffix)
-    for index, header_table_entry in enumerate(save_settings.header_table_entries):
-        load_header_table_entry_dataclass(header_table_entry, w, index)
+    for header_table_entry in save_settings.header_table_entries:
+        load_header_table_entry_dataclass(header_table_entry, w)
 
-    for index, streaming_table_entry in enumerate(save_settings.streaming_table_entries):
-        load_streaming_table_entry_dataclass(streaming_table_entry, w, index)
+    for streaming_table_entry in save_settings.streaming_table_entries:
+        load_streaming_table_entry_dataclass(streaming_table_entry, w)
 
 
 def load_header_table_entry_dataclass(
-    header_table_entry: HeaderTableEntry, w: DAQServerWidget, index: int
+    header_table_entry: HeaderTableEntry, w: DAQServerWidget
 ) -> None:
     """
     Takes the information of the header table entry and applies it to the given header table row
@@ -177,8 +177,6 @@ def load_header_table_entry_dataclass(
         The header table entry, which should fill the table in the DAQ server widget.
     w : DAQServerWidget
         The DAQ server widget, which should be configured.
-    index : int
-        The row number of the table in the DAQ server widget.
 
     Returns
     -------
@@ -194,12 +192,12 @@ def load_header_table_entry_dataclass(
         print(f"Could not connect to node '{node_path}'!")
     else:
         w.header_nodes_table.add_row(used_header_nodes[node_path])
-        w.header_nodes_table.cellWidget(index, 0).setText(save_name)
+        w.header_nodes_table.cellWidget(w.header_nodes_table.rowCount() - 1, 0).setText(save_name)
         w.header_nodes_table.nodes.append(used_header_nodes[node_path])
 
 
 def load_streaming_table_entry_dataclass(
-    streaming_table_entry: StreamingTableEntry, w: DAQServerWidget, index: int
+    streaming_table_entry: StreamingTableEntry, w: DAQServerWidget
 ) -> None:
     """
     Takes the information of the header table entry and applies it to the given header table row
@@ -211,8 +209,6 @@ def load_streaming_table_entry_dataclass(
         The streaming table entry, which should fill the table in the DAQ server widget.
     w : DAQServerWidget
         The DAQ server widget, which should be configured.
-    index : int
-        The row number of the table in the DAQ server widget.
 
     Returns
     -------
@@ -230,7 +226,13 @@ def load_streaming_table_entry_dataclass(
         print(f"Could not connect to node '{node_path}'!")
     else:
         w.streaming_nodes_table.add_row(used_streaming_nodes[node_path])
-        w.streaming_nodes_table.cellWidget(index, 0).setText(save_name)
-        w.streaming_nodes_table.cellWidget(index, 1).setChecked(std_dev_selected)
-        w.streaming_nodes_table.cellWidget(index, 2).setChecked(len_selected)
+        w.streaming_nodes_table.cellWidget(w.streaming_nodes_table.rowCount() - 1, 0).setText(
+            save_name
+        )
+        w.streaming_nodes_table.cellWidget(w.streaming_nodes_table.rowCount() - 1, 1).setChecked(
+            std_dev_selected
+        )
+        w.streaming_nodes_table.cellWidget(w.streaming_nodes_table.rowCount() - 1, 2).setChecked(
+            len_selected
+        )
         w.streaming_nodes_table.nodes.append(used_streaming_nodes[node_path])

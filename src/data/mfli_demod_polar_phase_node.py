@@ -12,7 +12,6 @@ from functools import cached_property
 import numpy as np
 
 if TYPE_CHECKING:
-    import numpy as np
     from .mfli_leaf_node import MFLILeafNode
     from .mfli_node_container import MFLINodeContainer
 
@@ -66,7 +65,7 @@ class MFLIDemodPolarPhaseNode:
 
     @cached_property
     def node_type(self) -> str:
-        return "Custom polar amplitude node"
+        return "Custom polar phase node"
 
     @cached_property
     def node_type_casting(self) -> float:
@@ -88,7 +87,17 @@ class MFLIDemodPolarPhaseNode:
     def readable(self) -> str:
         return True
 
-    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float:
-        x: np.ndarray | float = flat_dict[self.paths[0]]
-        y: np.ndarray | float = flat_dict[self.paths[1]]
-        return 360 * np.arctan2(y, x) / (2 * np.pi)
+    def compute_mean(self, output: np.ndarray) -> float:
+        rad = np.radians(output)
+        return float(np.degrees(np.arctan2(np.mean(np.sin(rad)), np.mean(np.cos(rad)))))
+
+    def compute_std(self, output: np.ndarray) -> float:
+        return float(np.std(np.unwrap(np.radians(output), period=2 * np.pi)) * 180 / np.pi)
+
+    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float | None:
+        try:
+            x: np.ndarray | float = flat_dict[self.paths[0]]
+            y: np.ndarray | float = flat_dict[self.paths[1]]
+            return 360 * np.arctan2(y, x) / (2 * np.pi)
+        except KeyError:
+            return None

@@ -88,7 +88,17 @@ class MFLIDemodPolarAmplitudeNode:
     def readable(self) -> str:
         return True
 
-    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float:
-        x: np.ndarray | float = flat_dict[self.paths[0]]
-        y: np.ndarray | float = flat_dict[self.paths[1]]
-        return np.sqrt(x**2 + y**2)
+    def compute_mean(self, output: np.ndarray) -> float:
+        rad = np.radians(output)
+        return float(np.degrees(np.arctan2(np.mean(np.sin(rad)), np.mean(np.cos(rad)))))
+
+    def compute_std(self, output: np.ndarray) -> float:
+        return float(np.std(np.unwrap(np.radians(output), period=2 * np.pi)) * 180 / np.pi)
+
+    def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float | None:
+        try:
+            x: np.ndarray | float = flat_dict[self.paths[0]]
+            y: np.ndarray | float = flat_dict[self.paths[1]]
+            return np.sqrt(x**2 + y**2)
+        except KeyError:
+            return None

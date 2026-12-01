@@ -124,14 +124,16 @@ class MFLIDataInterpreter:
         flattend_dict: dict = self.flatten_and_evaluate_nested_dict(nested_dict)
         for node in self.nodes_to_interprete:
             output: np.ndarray | float | str | int | None = node.extract_output(flattend_dict)
-            if output is not None:
+            if output is not None:  # check if new data is available
                 if isinstance(output, np.ndarray):
                     if "String" in node.node_type:
                         result.update({node.path_sort_key: str(output[-1])})
                     else:
-                        result.update({node.path_sort_key: node.node_type_casting(np.mean(output))})
-                        if node in self.nodes_to_evaluate_len:
-                            result.update({node.path_sort_key + "_std": np.std(output)})
+                        result.update(
+                            {node.path_sort_key: node.node_type_casting(node.compute_mean(output))}
+                        )
+                        if node in self.nodes_to_evaluate_std:
+                            result.update({node.path_sort_key + "_std": node.compute_std(output)})
                         if node in self.nodes_to_evaluate_len:
                             result.update({node.path_sort_key + "_len": output.shape[0]})
                 else:
@@ -139,7 +141,7 @@ class MFLIDataInterpreter:
                         result.update({node.path_sort_key: str(output)})
                     else:
                         result.update({node.path_sort_key: node.node_type_casting(output)})
-                        if node in self.nodes_to_evaluate_len:
+                        if node in self.nodes_to_evaluate_std:
                             result.update({node.path_sort_key + "_std": 0})
                         if node in self.nodes_to_evaluate_len:
                             result.update({node.path_sort_key + "_len": 1})

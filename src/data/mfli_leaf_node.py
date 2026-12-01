@@ -169,9 +169,9 @@ class MFLILeafNode(MFLIAbstractNode):
         return self.nodes[0].composite
 
     def extract_output(self, flat_dict: dict) -> np.ndarray | float | int | str | None:
-        if self.composite:
-            return flat_dict[self.path_sort_key]
         try:
+            if self.composite:
+                return flat_dict[self.path_sort_key]
             return flat_dict[self.path_sort_key + "/value"]
         except KeyError:
             return None
