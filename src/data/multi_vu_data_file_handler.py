@@ -154,25 +154,25 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
             if node in self.nodes_save_names.keys():
                 column_name: str = self.nodes_save_names[node]
             else:
-                column_name: str = node.path_streaming
+                column_name: str = node.path_sort_key
             result.append(column_name)
-            self.column_mapping.update({node.path_streaming: column_name})
+            self.column_mapping.update({node.path_sort_key: column_name})
 
             if node in self.nodes_to_evaluate_std:
                 if node in self.nodes_save_names.keys():
                     column_name: str = self.nodes_save_names[node] + " [std]"
                 else:
-                    column_name: str = node.path_streaming + "_std"
+                    column_name: str = node.path_sort_key + "_std"
                 result.append(column_name)
-                self.column_mapping.update({node.path_streaming + "_std": column_name})
+                self.column_mapping.update({node.path_sort_key + "_std": column_name})
 
             if node in self.nodes_to_evaluate_len:
                 if node in self.nodes_save_names.keys():
                     column_name: str = self.nodes_save_names[node] + " [len]"
                 else:
-                    column_name: str = node.path_streaming + "_len"
+                    column_name: str = node.path_sort_key + "_len"
                 result.append(column_name)
-                self.column_mapping.update({node.path_streaming + "_len": column_name})
+                self.column_mapping.update({node.path_sort_key + "_len": column_name})
         return result
 
     def generate_nodes_in_header_info(self) -> str:
@@ -249,8 +249,11 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         -------
         None
         """
-
-        for path_subscribable in {node.path_subscribable for node in self.nodes_to_evaluate}:
+        all_subscribable_paths: list[str] = []
+        for node in self.nodes_to_evaluate:
+            all_subscribable_paths += node.paths_subscribable
+        print(all_subscribable_paths)
+        for path_subscribable in set(all_subscribable_paths):
             self.daq.subscribe(path_subscribable)
 
     def acquire_data(self, avg_time: float, timeout: int = 500) -> None:
@@ -274,8 +277,8 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         interpreted_data: dict[str, float | int | str] = (
             self.mfli_data_interpreter.interprete_nested_dict(data)
         )
-        for path_streaming, value in interpreted_data.items():
-            self.datafile.set_value(self.column_mapping[path_streaming], value)
+        for path_sort_key, value in interpreted_data.items():
+            self.datafile.set_value(self.column_mapping[path_sort_key], value)
         ppms_values: dict[str, float] = self.ppms_status_values.snapshot()
         if self.save_temperature:
             self.datafile.set_value("Temperature [K]", ppms_values["temperature"])

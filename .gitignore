@@ -39,3 +39,6 @@ Thumbs.db
 # test folders
 tests/
 test_dat_files/
+
+# QD files
+QdMultiVu.log

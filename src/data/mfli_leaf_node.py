@@ -12,8 +12,9 @@ from functools import cached_property
 import json
 from pathlib import Path
 
+import numpy as np
+
 if TYPE_CHECKING:
-    import numpy as np
     from .mfli_node_container import MFLINodeContainer
 
 from .mfli_node_info import MFLINodeInfo
@@ -167,5 +168,10 @@ class MFLILeafNode(MFLIAbstractNode):
 
         return self.nodes[0].composite
 
-    def extract_output(self, flat_dict: dict) -> np.ndarray | float | int | str:
-        return flat_dict[self.paths[0]]
+    def extract_output(self, flat_dict: dict) -> np.ndarray | float | int | str | None:
+        if self.composite:
+            return flat_dict[self.path_sort_key]
+        try:
+            return flat_dict[self.path_sort_key + "/value"]
+        except KeyError:
+            return None

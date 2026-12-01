@@ -50,7 +50,7 @@ class MFLIDemodPolarAmplitudeNode:
     def paths_subscribable(self) -> list[str]:
         result: list[str] = []
         for node in self.nodes:
-            result += node.paths
+            result += node.paths_subscribable
         return result
 
     @cached_property

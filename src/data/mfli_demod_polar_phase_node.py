@@ -50,7 +50,7 @@ class MFLIDemodPolarPhaseNode:
     def paths_subscribable(self) -> list[str]:
         result: list[str] = []
         for node in self.nodes:
-            result += node.paths
+            result += node.paths_subscribable
         return result
 
     @cached_property
@@ -91,4 +91,4 @@ class MFLIDemodPolarPhaseNode:
     def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float:
         x: np.ndarray | float = flat_dict[self.paths[0]]
         y: np.ndarray | float = flat_dict[self.paths[1]]
-        return np.arctan2(y, x)
+        return 360 * np.arctan2(y, x) / (2 * np.pi)

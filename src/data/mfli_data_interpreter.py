@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
-    from .mfli_leaf_node_info import MFLILeafNodeInfo
+    from .mfli_abstract_node import MFLIAbstractNode
 
 
 class MFLIDataInterpreter:
@@ -23,28 +23,28 @@ class MFLIDataInterpreter:
 
     Parameters
     ----------
-    nodes_to_interprete : list[MFLILeafNodeInfo]
+    nodes_to_interprete : list[MFLIAbstractNode]
         The list of nodes which data should be taken from the nested dictionary
         of the Lockin.
-    nodes_to_evalueate_std : list[MFLILeafNodeInfo]
+    nodes_to_evalueate_std : list[MFLIAbstractNode]
         The list of nodes which standard deviation of the data from the nested
         dictionary should be saved.
-    nodes_to_evaluate_len : list[MFLILeafNodeInfo]
+    nodes_to_evaluate_len : list[MFLIAbstractNode]
         The list of nodes which lenght of the data from the nested dictionary
         should be saved.
 
     Attributes
     ----------
-    nodes_to_interprete : list[MFLILeafNodeInfo]
+    nodes_to_interprete : list[MFLIAbstractNode]
         The list of nodes which data should be taken from the nested dictionary
         of the Lockin.
-    _nti_path_streaming : dict[str, MFLILeafNodeInfo]
-        Maps the streaming path of a node to its MFLILeafNodeInfo item. Is
+    _nti_path_streaming : dict[str, MFLIAbstractNode]
+        Maps the streaming path of a node to its MFLIAbstractNode item. Is
         neccessary to construct due to composite datatypes.
-    nodes_to_evalueate_std : list[MFLILeafNodeInfo]
+    nodes_to_evalueate_std : list[MFLIAbstractNode]
         The list of nodes which standard deviation of the data from the nested
         dictionary should be saved.
-    nodes_to_evaluate_len : list[MFLILeafNodeInfo]
+    nodes_to_evaluate_len : list[MFLIAbstractNode]
         The list of nodes which lenght of the data from the nested dictionary
         should be saved.
 
@@ -52,17 +52,14 @@ class MFLIDataInterpreter:
 
     def __init__(
         self,
-        nodes_to_evaluate: list[MFLILeafNodeInfo],
-        nodes_to_evaluate_std: list[MFLILeafNodeInfo] | None = None,
-        nodes_to_evaluate_len: list[MFLILeafNodeInfo] | None = None,
+        nodes_to_evaluate: list[MFLIAbstractNode],
+        nodes_to_evaluate_std: list[MFLIAbstractNode] | None = None,
+        nodes_to_evaluate_len: list[MFLIAbstractNode] | None = None,
     ) -> None:
 
-        self.nodes_to_interprete: list[MFLILeafNodeInfo] = nodes_to_evaluate
-        self._nti_path_streaming: dict[str, MFLILeafNodeInfo] = {
-            nti.path_streaming: nti for nti in self.nodes_to_interprete
-        }
-        self.nodes_to_evaluate_std: list[MFLILeafNodeInfo] = nodes_to_evaluate_std or []
-        self.nodes_to_evaluate_len: list[MFLILeafNodeInfo] = nodes_to_evaluate_len or []
+        self.nodes_to_interprete: list[MFLIAbstractNode] = nodes_to_evaluate
+        self.nodes_to_evaluate_std: list[MFLIAbstractNode] = nodes_to_evaluate_std or []
+        self.nodes_to_evaluate_len: list[MFLIAbstractNode] = nodes_to_evaluate_len or []
 
     def flatten_and_evaluate_nested_dict(
         self, nested_dict: dict, parent_key: str = "", sep: str = "/"
@@ -96,8 +93,7 @@ class MFLIDataInterpreter:
             if isinstance(value, dict):
                 result.update(self.flatten_and_evaluate_nested_dict(value, new_key, sep))
             else:
-                if "/" + new_key in self._nti_path_streaming.keys():
-                    result["/" + new_key]: np.ndarray = value
+                result["/" + new_key]: np.ndarray = value
 
         return result
 
@@ -124,57 +120,28 @@ class MFLIDataInterpreter:
             If a type from a node is not knwon.
         """
 
-        def determine_type(node_type: str) -> type:
-            """
-            Determines the type to which the value of a node should be cast from the type of the
-            node.
-
-            Parameters
-            ----------
-            node_type : str
-                The type from the node, given by the MFLI.
-
-            Returns
-            -------
-            type
-                The python type to which the value of the node should be casted.
-
-            Raises
-            ------
-            ValueError
-                If a type from a node is not known.
-            """
-
-            if "Integer" in node_type:
-                return int
-            if "Double" in node_type:
-                return float
-            if "Element" in node_type:
-                return float
-            raise ValueError(f"Unknown node type: {node_type}")
-
         result: dict[str, float | int | str] = {}
-        for path_streaming, value in self.flatten_and_evaluate_nested_dict(nested_dict).items():
-            node: MFLILeafNodeInfo = self._nti_path_streaming[path_streaming]
-            if isinstance(value, np.ndarray):
-                if "String" in node.node_type:
-                    result.update({node.path_streaming: str(value[-1])})
+        flattend_dict: dict = self.flatten_and_evaluate_nested_dict(nested_dict)
+        for node in self.nodes_to_interprete:
+            output: np.ndarray | float | str | int | None = node.extract_output(flattend_dict)
+            if output is not None:
+                if isinstance(output, np.ndarray):
+                    if "String" in node.node_type:
+                        result.update({node.path_sort_key: str(output[-1])})
+                    else:
+                        result.update({node.path_sort_key: node.node_type_casting(np.mean(output))})
+                        if node in self.nodes_to_evaluate_len:
+                            result.update({node.path_sort_key + "_std": np.std(output)})
+                        if node in self.nodes_to_evaluate_len:
+                            result.update({node.path_sort_key + "_len": output.shape[0]})
                 else:
-                    result.update(
-                        {node.path_streaming: determine_type(node.node_type)(np.mean(value))}
-                    )
-                    if node in self.nodes_to_evaluate_std:
-                        result.update({node.path_streaming + "_std": np.std(value)})
-                    if node in self.nodes_to_evaluate_len:
-                        result.update({node.path_streaming + "_len": value.shape[0]})
-            else:
-                if "String" in node.node_type:
-                    result.update({node.path_streaming: str(value)})
-                else:
-                    result.update({node.path_streaming: determine_type(node.node_type)(value)})
-                    if node in self.nodes_to_evaluate_std:
-                        result.update({node.path_streaming + "_std": 0})
-                    if node in self.nodes_to_evaluate_len:
-                        result.update({node.path_streaming + "_len": 1})
+                    if "String" in node.node_type:
+                        result.update({node.path_sort_key: str(output)})
+                    else:
+                        result.update({node.path_sort_key: node.node_type_casting(output)})
+                        if node in self.nodes_to_evaluate_len:
+                            result.update({node.path_sort_key + "_std": 0})
+                        if node in self.nodes_to_evaluate_len:
+                            result.update({node.path_sort_key + "_len": 1})
 
         return result
