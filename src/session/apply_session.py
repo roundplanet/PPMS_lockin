@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from .data_server import DataServer
     from .configuration import Configuration
     from .save_settings import SaveSettings
+    from .info_table_entry import InfoTableEntry
     from .header_table_entry import HeaderTableEntry
     from .streaming_table_entry import StreamingTableEntry
 
@@ -157,11 +158,21 @@ def load_save_settings_dataclass(save_settings: SaveSettings, w: DAQServerWidget
     """
 
     w.filename_suffix_le.setText(save_settings.filename_suffix)
+
+    for info_table_entry in save_settings.info_table_entries:
+        load_info_table_entry_dataclass(info_table_entry, w)
+
     for header_table_entry in save_settings.header_table_entries:
         load_header_table_entry_dataclass(header_table_entry, w)
 
     for streaming_table_entry in save_settings.streaming_table_entries:
         load_streaming_table_entry_dataclass(streaming_table_entry, w)
+
+
+def load_info_table_entry_dataclass(info_table_entry: InfoTableEntry, w: DAQServerWidget) -> None:
+    w.info_nodes_table.removeRow(0)
+    w.info_nodes_table.add_row(info_table_entry.info_name, info_table_entry.info_value)
+    w.info_nodes_table.ensure_blank_row()
 
 
 def load_header_table_entry_dataclass(

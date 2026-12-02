@@ -507,6 +507,13 @@
        </layout>
       </item>
       <item>
+       <widget class="QGroupBox" name="info_gb">
+        <property name="title">
+         <string>Info</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QGroupBox" name="only_in_header_gb">
         <property name="title">
          <string>Only in header</string>

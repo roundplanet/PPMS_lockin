@@ -17,6 +17,7 @@ from zhinst.core import ziDAQServer, errors
 # from ..data.mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
 from ..data.mfli_node_container import MFLINodeContainer
 from .select_nodes_to_log_dialog import SelectNodesToLogDialog
+from .info_table import InfoTable
 from .header_nodes_table import HeaderNodesTable
 from .streaming_nodes_table import StreamingNodesTable
 
@@ -74,6 +75,11 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
         self.filename_suffix_le.textChanged.connect(self.update_filename_suffix)
         self.update_filename_le()
 
+        self.info_nodes_table: InfoTable = InfoTable()
+        group_box_layout: QVBoxLayout = QVBoxLayout()
+        group_box_layout.addWidget(self.info_nodes_table)
+        self.info_gb.setLayout(group_box_layout)
+
         self.header_nodes_table: HeaderNodesTable = HeaderNodesTable()
         group_box_layout: QVBoxLayout = QVBoxLayout()
         group_box_layout.addWidget(self.header_nodes_table)
@@ -106,7 +112,6 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
             port: str = self.port_le.text()
             try:
                 self.daq: ziDAQServer = ziDAQServer(host, int(port), 6, allow_version_mismatch=True)
-                self.node_container.fill(self.daq)
                 self.configure_node_dialog: SelectNodesToLogDialog = SelectNodesToLogDialog(
                     self.node_container, self.daq
                 )

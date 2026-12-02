@@ -17,6 +17,7 @@ from .configuration import Configuration
 from .save_settings import SaveSettings
 from .header_table_entry import HeaderTableEntry
 from .streaming_table_entry import StreamingTableEntry
+from .info_table_entry import InfoTableEntry
 
 if TYPE_CHECKING:
     from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
@@ -155,6 +156,9 @@ def create_save_settings_dataclass(w: DAQServerWidget) -> SaveSettings:
     save_settings: SaveSettings = SaveSettings()
     save_settings.filename_suffix: str = w.filename_suffix_le.text()
 
+    for info_entry in w.info_nodes_table.generate_save_list():
+        save_settings.info_table_entries.append(create_info_table_entry_dataclass(*info_entry))
+
     for node, custom_name in w.header_nodes_table.generate_save_dict().items():
         save_settings.header_table_entries.append(
             create_header_table_entry_dataclass(node, custom_name)
@@ -168,7 +172,15 @@ def create_save_settings_dataclass(w: DAQServerWidget) -> SaveSettings:
                 node, custom_name, node in std_list, node in len_list
             )
         )
+
     return save_settings
+
+
+def create_info_table_entry_dataclass(name: str, value: str) -> InfoTableEntry:
+    info_table_entry: InfoTableEntry = InfoTableEntry()
+    info_table_entry.info_name: str = name
+    info_table_entry.info_value: str = value
+    return info_table_entry
 
 
 def create_header_table_entry_dataclass(

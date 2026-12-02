@@ -105,6 +105,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         nodes_to_evaluate_len: list[MFLILeafNodeInfo] | None = None,
         nodes_in_header: list[MFLILeafNodeInfo] | None = None,
         nodes_save_names: dict[MFLILeafNodeInfo, str] | None = None,
+        info_entries: list[tuple[str, str]] | None = None,
         force_new_file: bool = True,
         save_temperature: bool = True,
         save_field: bool = True,
@@ -119,7 +120,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         self.nodes_to_evaluate_len: list[MFLILeafNodeInfo] = nodes_to_evaluate_len or []
         self.nodes_in_header: list[MFLILeafNodeInfo] = nodes_in_header or []
         self.nodes_save_names: dict[str, str] = nodes_save_names or {}
-
+        self.info_entries: list[tuple[str, str]] = info_entries or []
         self.force_new_file: bool = force_new_file
         self.save_temperature: bool = save_temperature
         self.save_field: bool = save_field
@@ -193,6 +194,8 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         """
 
         result: str = ""
+        for info_entry in self.info_entries:
+            result: str = f"{result}\nINFO, {info_entry[0]}, {info_entry[1]}"
         for node in self.nodes_in_header:
             if "Integer" in node.node_type:
                 value: int = int(self.daq.getInt(node.path_sort_key))

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from .header_table_entry import HeaderTableEntry
 from .streaming_table_entry import StreamingTableEntry
+from .info_table_entry import InfoTableEntry
 
 
 @dataclass
@@ -29,6 +30,7 @@ class SaveSettings:
     filename_suffix: str = ""
     header_table_entries: list[HeaderTableEntry] = field(default_factory=list)
     streaming_table_entries: list[StreamingTableEntry] = field(default_factory=list)
+    info_table_entries: list[InfoTableEntry] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> SaveSettings:
@@ -53,5 +55,8 @@ class SaveSettings:
             ],
             streaming_table_entries=[
                 StreamingTableEntry.from_dict(c) for c in d.get("streaming_table_entries", [])
+            ],
+            info_table_entries=[
+                InfoTableEntry.from_dict(c) for c in d.get("info_table_entries", [])
             ],
         )

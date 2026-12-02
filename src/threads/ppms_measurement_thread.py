@@ -71,6 +71,7 @@ class PPMSMeasurementThread(threading.Thread):
             self.daq_server_widget.generate_len_list(),
             list(self.daq_server_widget.header_nodes_table.generate_save_dict().keys()),
             self.daq_server_widget.generate_save_dict(),
+            self.daq_server_widget.info_nodes_table.generate_save_list(),
             save_temperature=self.daq_server_widget.temperature_cb.isChecked(),
             save_field=self.daq_server_widget.field_cb.isChecked(),
             save_rotator=self.daq_server_widget.rotator_pos_cb.isChecked(),
