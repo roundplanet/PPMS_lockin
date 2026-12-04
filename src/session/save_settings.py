@@ -24,9 +24,9 @@ class SaveSettings:
     filename_suffix : str
         The suffix of the filename to which the data is saved.
     header_table_entries : list[HeaderTableEntry]
-        The list containig all entries in the header table.
+        The list containing all entries in the header table.
     streaming_table_entries : list[StreamingTableEntry]
-        The list containig all entries in the streaming table.
+        The list containing all entries in the streaming table.
     """
 
     filename_suffix: str = ""
@@ -37,7 +37,7 @@ class SaveSettings:
     @classmethod
     def from_dict(cls, d: dict) -> SaveSettings:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

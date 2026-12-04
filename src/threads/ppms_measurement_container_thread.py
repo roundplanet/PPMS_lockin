@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 class PPMSMeasurementContainerThread(threading.Thread):
     """
     A thread to handle all individual measurement threads from the DAQ servers in the different tabs
-    from the main window. Keeps his sleep and stop event syncronized with the events from the
+    from the main window. Keeps its sleep and stop event synchronized with the events from the
     individual measurements.
 
     Parameters
@@ -71,7 +71,7 @@ class PPMSMeasurementContainerThread(threading.Thread):
     def run(self) -> None:
         """
         Starts the thread, which will starts all threads in the container and sets the stop and
-        sleep event of the threads in the container accordint to its own events.
+        sleep event of the threads in the container according to its own events.
 
         Returns
         -------

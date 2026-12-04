@@ -25,13 +25,13 @@ class Session:
         The filename of the logfile.
     single_measurement : bool
         If the measurement is a single measurement, thus a monitoring of the sequence is not
-        neccessary.
+        necessary.
     save_folder : str
         The folder to which the data should be saved.
     filename_prefix : str
         The prefix of the final filename.
     daq_servers : list[DAQServer]
-        The list of DAQ servers, which will retriev data from the data server during the
+        The list of DAQ servers, which will retrieve data from the data server during the
         measurement.
     """
 
@@ -45,7 +45,7 @@ class Session:
     @classmethod
     def from_dict(cls, d: dict) -> Session:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

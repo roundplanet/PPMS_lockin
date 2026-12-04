@@ -47,7 +47,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
         The table in which all nodes are displayed, which value should be saved in the header at the
         beginning of the measurement.
     streaming_nodes_table : StreamingNodesTable
-        The table in which all nodes are displayed, which values will be continously saved during
+        The table in which all nodes are displayed, which values will be continuously saved during
         the measurement.
     """
 
@@ -96,8 +96,8 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
     def toggle_connection(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
         Connects or disconnects from the DAQ server, depending on the current state. Adjust the
-        enabled state of the corresponding other widgets. If the connection is esatblished, a dialog
-        to configure the nodes which should be evaluated will be created, shown and immedeatly
+        enabled state of the corresponding other widgets. If the connection is established, a dialog
+        to configure the nodes which should be evaluated will be created, shown and immediately
         hidden again.
 
         Parameters

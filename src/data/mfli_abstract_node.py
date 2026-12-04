@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 class MFLIAbstractNode:
     """
-    An abstract class from which all custom classes of nodes should inherite, to ensure the basic
+    An abstract class from which all custom classes of nodes should inherit, to ensure the basic
     working principle in the handling container.
 
     Parameters
@@ -204,7 +204,7 @@ class MFLIAbstractNode:
         Parameters
         ----------
         output : np.ndarray
-            The extracted output of the flattend dictionary from the poll request of the DAQ server.
+            The extracted output of the flattened dictionary from the poll request of the DAQ server.
 
         Returns
         -------
@@ -216,13 +216,13 @@ class MFLIAbstractNode:
 
     def compute_std(self, output: np.ndarray) -> float:
         """
-        Defines the method on how to compute the stadard deviation of the streamed values. The
+        Defines the method on how to compute the standard deviation of the streamed values. The
         standard would be numpy's std function.
 
         Parameters
         ----------
         output : np.ndarray
-            The extracted output of the flattend dictionary from the poll request of the DAQ server.
+            The extracted output of the flattened dictionary from the poll request of the DAQ server.
 
         Returns
         -------
@@ -234,14 +234,14 @@ class MFLIAbstractNode:
 
     def extract_output(self, flat_dict: dict) -> np.ndarray | float:
         """
-        Extracts the relevant output from the given flattend dictionary from the poll request of the
+        Extracts the relevant output from the given flattened dictionary from the poll request of the
         DAQ server. For simple leaf nodes, this just returns the corresponding values, for more
         complex nodes, multiple calculations can be performed before returning the output.
 
         Parameters
         ----------
         flat_dict : dict
-            The flattended dictionary from the poll request of the DAQ server.
+            The flattened dictionary from the poll request of the DAQ server.
 
         Returns
         -------

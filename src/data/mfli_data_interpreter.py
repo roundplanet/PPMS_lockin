@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 class MFLIDataInterpreter:
     """
-    A class to interprete a nested dictionary acquired from an MFLI. With the given
+    A class to interpret a nested dictionary acquired from an MFLI. With the given
     nodes that should be evaluated from the Lockin response and which standard
     deviation or length of the data should be saved, the unused entries can be
     eliminated.
@@ -25,19 +25,19 @@ class MFLIDataInterpreter:
     ----------
     nodes_to_interprete : list[MFLIAbstractNode]
         The list of nodes which data should be saved.
-    nodes_to_evalueate_std : list[MFLIAbstractNode]
+    nodes_to_evaluate_std : list[MFLIAbstractNode]
         The list of nodes which standard deviation should be saved.
     nodes_to_evaluate_len : list[MFLIAbstractNode]
-        The list of nodes which lenght of the data should be saved.
+        The list of nodes which length of the data should be saved.
 
     Attributes
     ----------
     nodes_to_interprete : list[MFLIAbstractNode]
         The list of nodes which data should be saved.
-    nodes_to_evalueate_std : list[MFLIAbstractNode]
+    nodes_to_evaluate_std : list[MFLIAbstractNode]
         The list of nodes which standard deviation should be saved.
     nodes_to_evaluate_len : list[MFLIAbstractNode]
-        The list of nodes which lenght of the data should be saved.
+        The list of nodes which length of the data should be saved.
 
     """
 
@@ -57,7 +57,7 @@ class MFLIDataInterpreter:
     ) -> dict[str, np.ndarray]:
         """
         Flattens the given nested dictionary and returns in the end a flat dictionary, where the
-        former path is set as the key, devided with the separation key. It is designed as a
+        former path is set as the key, divided with the separation key. It is designed as a
         recursive function.
 
         Parameters
@@ -90,8 +90,8 @@ class MFLIDataInterpreter:
 
     def interprete_nested_dict(self, nested_dict: dict) -> dict[str, float | int | str]:
         """
-        Interpretes the nested dictionary. Therefore the data corresponding to the definded nodes
-        in the class is read out and if neccessary, the standard deviation and the length of the
+        Interprets the nested dictionary. Therefore the data corresponding to the defined nodes
+        in the class is read out and if necessary, the standard deviation and the length of the
         responses are also calculated. In the end there will be a flat dictionary with the node
         sort key paths as the keys and the corresponding value.
 

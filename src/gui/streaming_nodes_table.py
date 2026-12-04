@@ -88,7 +88,7 @@ class StreamingNodesTable(QTableWidget):
         Returns
         -------
         dict[MFLIAbstractNode, str]
-            The dicitonary, which maps the node to its costum name.
+            The dictionary, which maps the node to its custom name.
         """
 
         result: dict[MFLIAbstractNode, str] = {}

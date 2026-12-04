@@ -194,7 +194,7 @@ def create_header_table_entry_dataclass(
     node : MFLIAbstractNode
         The node which is displayed in the header table.
     custom_name : str
-        The costum name of the node.
+        The custom name of the node.
 
     Returns
     -------
@@ -220,7 +220,7 @@ def create_streaming_table_entry_dataclass(
     node : MFLIAbstractNode
         The node which is displayed in the streaming table.
     custom_name : str
-        The costum name of the node.
+        The custom name of the node.
 
     Returns
     -------

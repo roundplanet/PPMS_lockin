@@ -29,7 +29,7 @@ class HeaderTableEntry:
     @classmethod
     def from_dict(cls, d: dict) -> HeaderTableEntry:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

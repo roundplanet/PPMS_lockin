@@ -92,7 +92,7 @@ class HeaderBoxDelegate(QStyledItemDelegate):
         model : QAbstractItemModel
             The model for the item.
         option : QStyleOptionViewItem
-            The option used for renderung the item.
+            The option used for rendering the item.
         index : QModelIndex
             The index of the item.
 

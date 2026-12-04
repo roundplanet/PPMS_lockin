@@ -29,7 +29,7 @@ class Configuration:
         The paths of the nodes, which data should be saved in the header in the beginning of the
         measurement.
     selected_streaming_nodes : list[str]
-        The paths of the nodes, which data should be continously saved.
+        The paths of the nodes, which data should be continuously saved.
     """
 
     temperature_selected: bool = True
@@ -42,7 +42,7 @@ class Configuration:
     @classmethod
     def from_dict(cls, d: dict[str, bool | float | list[str]]) -> Configuration:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

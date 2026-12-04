@@ -51,7 +51,7 @@ class SelectNodesToLogDialog(QDialog):
     node_container : MFLINodeContainer
         The container filled with all nodes from the DAQ server.
     tree_items : dict[str, QTreeWidgetItem]
-        A dictionary which maps the path of a node to its corresponding represenative in the tree
+        A dictionary which maps the path of a node to its corresponding representative in the tree
         widget.
 
     """
@@ -79,7 +79,7 @@ class SelectNodesToLogDialog(QDialog):
 
     def populate(self) -> None:
         """
-        Emtpies the QTreeWidget, repopulates it with the entries from the
+        Empties the QTreeWidget, repopulates it with the entries from the
         data server who can be read and reapplies the former ticked boxes if
         applicable. Attaches to each QTreeWidgetItem the node itself.
 
@@ -139,7 +139,7 @@ class SelectNodesToLogDialog(QDialog):
         item : QTreeWidgetItem
             The item which changed.
         column : int
-            The column in which the change occured.
+            The column in which the change occurred.
 
         Returns
         -------
@@ -221,7 +221,7 @@ class SelectNodesToLogDialog(QDialog):
 
     def hideEvent(self, event: QEvent) -> None:  # pylint: disable=invalid-name
         """
-        Adds to the parent hideEvent the emittion of the own hidden signal, which indicates, that
+        Adds to the parent hideEvent the emission of the own hidden signal, which indicates, that
         the dialog is hidden.
 
         Parameters

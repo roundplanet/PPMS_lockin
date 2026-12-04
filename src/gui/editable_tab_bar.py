@@ -42,7 +42,7 @@ class EditableTabBar(QTabBar):
         Parameters
         ----------
         event : QEvent
-            The event form the double click.
+            The event from the double click.
 
         Returns
         -------

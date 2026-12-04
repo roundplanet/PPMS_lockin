@@ -10,7 +10,7 @@ import threading
 
 class PPMSStatusValues:
     """
-    A thread-save object to store the current status of the PPMS.
+    A thread-safe object to store the current status of the PPMS.
 
     Attributes
     ----------

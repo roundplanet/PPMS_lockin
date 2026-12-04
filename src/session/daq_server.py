@@ -28,7 +28,7 @@ class DAQServer:
     configuration : Configuration
         The information about the configuration.
     save_settings : SaveSettings
-        The information about the save settigns.
+        The information about the save settings.
     """
 
     tab_name: str = ""
@@ -39,7 +39,7 @@ class DAQServer:
     @classmethod
     def from_dict(cls, d: dict) -> DAQServer:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

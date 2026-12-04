@@ -35,7 +35,7 @@ class StreamingTableEntry:
     @classmethod
     def from_dict(cls, d : dict) -> StreamingTableEntry:
         """
-        Creats the class from the information given in the dictionary.
+        Creates the class from the information given in the dictionary.
 
         Parameters
         ----------

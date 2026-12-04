@@ -16,7 +16,7 @@ class TabNameEditorLineEdit(QLineEdit):
     Parameters
     ----------
     text : str
-        The orginal text of the field.
+        The original text of the field.
     parent : QWidget
         The parent of this widget.
 

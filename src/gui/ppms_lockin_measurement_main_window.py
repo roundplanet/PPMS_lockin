@@ -35,7 +35,7 @@ CHECKED = Qt.CheckState.Checked
 
 class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-instance-attributes
     """
-    A subclass of QMainWindow, which organzies the whole user interface and manages the interaction
+    A subclass of QMainWindow, which organizes the whole user interface and manages the interaction
     with the user.
 
     Attributes
@@ -248,7 +248,7 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
 
     def on_start(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
-        Starts the measurement by iterating over all configure DAQ severs and starting the
+        Starts the measurement by iterating over all configured DAQ servers and starting the
         measurement threads.
 
         Parameters
@@ -274,7 +274,7 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
 
     def on_pause(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
-        If the user clicks on the button labled pause, the measurement will be paused and the text
+        If the user clicks on the button labeled pause, the measurement will be paused and the text
         on the button changes to continue. If the user clicks again, the measurement will be
         continued.
 

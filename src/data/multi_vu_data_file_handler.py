@@ -180,7 +180,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         """
         Generates the string which will be saved as the title of the new .dat file. In this title
         there will be the values of the nodes, which only should be printed in the header. Due to
-        new line characters, this can be achived by formating the title accordingly.
+        new line characters, this can be achieved by formatting the title accordingly.
 
         Returns
         -------
@@ -190,7 +190,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         Raises
         ------
         ValueError
-            If a type from a node is not knwon.
+            If a type from a node is not known.
         """
 
         result: str = ""
@@ -261,7 +261,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
 
     def acquire_data(self, avg_time: float, timeout: int = 500) -> None:
         """
-        Acquires the data from one poll from the DAQ server, interpretes this data and saves it to
+        Acquires the data from one poll from the DAQ server, interprets this data and saves it to
         the new .dat file.
 
         Parameters

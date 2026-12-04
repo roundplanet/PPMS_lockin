@@ -43,7 +43,7 @@ class MFLINodeInfo:
     readable : bool
         True if the node is readable, False if otherwise.
     composite : bool
-        True if the datatype consists of further entries, False if it is a simple tpye
+        True if the datatype consists of further entries, False if it is a simple type
         like Integer, Double or String.
 
     """
@@ -97,7 +97,7 @@ class MFLINodeInfo:
     @property
     def composite(self) -> bool:
         """
-        Returns if the datatype consists of further nodes or if it is a simple tpye
+        Returns if the datatype consists of further nodes or if it is a simple type
         like Integer, Double or String.
 
         Returns

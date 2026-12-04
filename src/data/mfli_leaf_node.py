@@ -146,13 +146,13 @@ class MFLILeafNode(MFLIAbstractNode):
     @cached_property
     def composite(self) -> bool:
         """
-        True if the datatype consists of further entries, False if it is a simple tpye
+        True if the datatype consists of further entries, False if it is a simple type
         like Integer, Double or String.
 
         Returns
         -------
         bool
-            True if the datatype consists of further entries, False if it is a simple tpye
+            True if the datatype consists of further entries, False if it is a simple type
             like Integer, Double or String.
         """
 
