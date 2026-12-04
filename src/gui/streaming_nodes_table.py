@@ -78,6 +78,7 @@ class StreamingNodesTable(QTableWidget):
         if "Stream" in node.properties:
             self.setCellWidget(row, 1, QCheckBox())
             self.setCellWidget(row, 2, QCheckBox())
+        self.blockSignals(False)
 
     def generate_save_dict(self) -> dict[MFLIAbstractNode, str]:
         """
@@ -164,7 +165,7 @@ class StreamingNodesTable(QTableWidget):
                 self.removeRow(row)
 
         for node in new_nodes:
-            if node.path_sort_key not in [node.path_sort_key for node in self.nodes]:
+            if node.path_sort_key not in [comp_node.path_sort_key for comp_node in self.nodes]:
                 self.add_row(node)
 
         self.nodes: list[MFLIAbstractNode] = new_nodes

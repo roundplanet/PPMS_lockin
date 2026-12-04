@@ -8,7 +8,7 @@ Created on Fri Oct  2 17:36:53 2026
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-import os
+from pathlib import Path
 
 from PyQt6 import uic
 from PyQt6.QtWidgets import QDialog, QTreeWidgetItem, QTreeWidgetItemIterator
@@ -30,7 +30,9 @@ TRISTATE = Qt.ItemFlag.ItemIsAutoTristate
 
 class SelectNodesToLogDialog(QDialog):
     """
-    A subclass of QDialog to show the defined constants in the constant file.
+    A subclass of QDialog, which shows all readable nodes of the data server in a tree. The user
+    can tick the nodes that should be logged and whether they should only be saved once in the
+    header of the .dat file.
 
     Parameters
     ----------
@@ -58,11 +60,7 @@ class SelectNodesToLogDialog(QDialog):
 
     def __init__(self, node_container: MFLINodeContainer, daq: ziDAQServer) -> None:
         super().__init__()
-        uic.loadUi(
-            "/".join(os.path.abspath(__file__).split("\\")[:-1])
-            + "/ui-files/select_nodes_to_log.ui",
-            self,
-        )
+        uic.loadUi(str(Path(__file__).parent / "ui-files" / "select_nodes_to_log.ui"), self)
         self.setModal(True)
 
         self.tree.setColumnWidth(0, 320)

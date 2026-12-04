@@ -8,7 +8,6 @@ Created on Thu Oct  8 16:04:28 2026
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-import os
 import time
 import json
 from pathlib import Path
@@ -72,11 +71,7 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
 
     def __init__(self) -> None:
         super().__init__()
-        uic.loadUi(
-            "/".join(os.path.abspath(__file__).split("\\")[:-1])
-            + "/ui-files/ppms_lockin_measurement.ui",
-            self,
-        )
+        uic.loadUi(str(Path(__file__).parent / "ui-files" / "ppms_lockin_measurement.ui"), self)
 
         self.starting_directories: dict[str, str] = {
             "sequence": "./",
@@ -109,11 +104,12 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
     def browse_sequence_filename(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
         Opens a QFileDialog.getOpenFileName and asks the user for a new sequence filename. If the
-        user selects another filename, the value will be changed and the starting directory as well.
+        user selects a file, the filename and the starting directory are updated. If the dialog is
+        cancelled, the previous selection is kept.
 
         Parameters
         ----------
-        event : TYPE
+        event : QEvent
             The event emitted from the corresponding QPushButton.
 
         Returns
@@ -121,25 +117,24 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         None
         """
 
-        self.sequence_filename: str = QFileDialog.getOpenFileName(
+        sequence_filename: str = QFileDialog.getOpenFileName(
             self, "Open sequence file", self.starting_directories["sequence"], "*.seq"
         )[0]
-        if self.sequence_filename == "":
-            self.sequence_filename["sequence"]: str = "./"
-        else:
-            self.sequence_filename["sequence"]: str = "/".join(
-                self.sequence_filename.split("/")[:-1]
-            )
+        if sequence_filename == "":
+            return
+        self.sequence_filename: str = sequence_filename
+        self.starting_directories["sequence"]: str = str(Path(sequence_filename).parent)
         self.sequence_le.setText(self.sequence_filename)
 
     def browse_logfile_filename(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
         Opens a QFileDialog.getOpenFileName and asks the user for a new logfile filename. If the
-        user selects another filename, the value will be changed and the starting directory as well.
+        user selects a file, the filename and the starting directory are updated. If the dialog is
+        cancelled, the previous selection is kept.
 
         Parameters
         ----------
-        event : TYPE
+        event : QEvent
             The event emitted from the corresponding QPushButton.
 
         Returns
@@ -147,23 +142,24 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         None
         """
 
-        self.log_filename: str = QFileDialog.getOpenFileName(
+        log_filename: str = QFileDialog.getOpenFileName(
             self, "Open logfile", self.starting_directories["logfile"], "*.dat"
         )[0]
-        if self.log_filename == "":
-            self.starting_directories["logfile"]: str = "./"
-        else:
-            self.starting_directories["logfile"]: str = "/".join(self.log_filename.split("/")[:-1])
+        if log_filename == "":
+            return
+        self.log_filename: str = log_filename
+        self.starting_directories["logfile"]: str = str(Path(log_filename).parent)
         self.logfile_le.setText(self.log_filename)
 
     def browse_save_folder(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
-        Opens a QFileDialog.getOpenFileName and asks the user for a new save folder. If the
-        user selects another filename, the value will be changed and the starting directory as well.
+        Opens a QFileDialog.getExistingDirectory and asks the user for a new save folder. If the
+        user selects a folder, the save folder and the starting directory are updated. If the
+        dialog is cancelled, the previous selection is kept.
 
         Parameters
         ----------
-        event : TYPE
+        event : QEvent
             The event emitted from the corresponding QPushButton.
 
         Returns
@@ -174,11 +170,10 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         save_folder: str = QFileDialog.getExistingDirectory(
             self, "Open save_folder", self.starting_directories["save_folder"]
         )
-        if save_folder == "" and self.save_folder != "":
-            self.starting_directories["save_folder"]: str = "./"
-        else:
-            self.save_folder: str = save_folder
-            self.starting_directories["save_folder"]: str = save_folder
+        if save_folder == "":
+            return
+        self.save_folder: str = save_folder
+        self.starting_directories["save_folder"]: str = save_folder
         self.save_folder_le.setText(self.save_folder)
 
     def on_single_measurement(self, event: QEvent) -> None:  # pylint: disable=unused-argument

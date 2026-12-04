@@ -8,7 +8,7 @@ Created on Wed Oct  7 16:38:26 2026
 from __future__ import annotations
 from typing import TYPE_CHECKING
 
-import os
+from pathlib import Path
 
 from PyQt6 import uic
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
@@ -32,7 +32,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
     Attributes
     ----------
     node_container : MFLINodeContainer
-        The spinbox which shows the value of the coil radius.
+        The container which holds all nodes of the connected data server.
     daq : ziDAQServer | None
         The DAQ server which settings should be configured.
     connected : bool
@@ -53,11 +53,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
 
     def __init__(self) -> None:
         super().__init__()
-        uic.loadUi(
-            "/".join(os.path.abspath(__file__).split("\\")[:-1])
-            + "/ui-files/data_server_widget.ui",
-            self,
-        )
+        uic.loadUi(str(Path(__file__).parent / "ui-files" / "data_server_widget.ui"), self)
 
         self.node_container: MFLINodeContainer = MFLINodeContainer()
         self.daq: ziDAQServer | None = None

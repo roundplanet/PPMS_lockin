@@ -52,6 +52,7 @@ class EditableTabBar(QTabBar):
         tab_index: int = self.tabAt(event.position().toPoint())
         if tab_index < 0:
             super().mouseDoubleClickEvent(event)
+            return
         self.commit_changes()
         self.tab_index: int = tab_index
         self.editor: TabNameEditorLineEdit = TabNameEditorLineEdit(self.tabText(tab_index), self)

@@ -71,6 +71,7 @@ class HeaderNodesTable(QTableWidget):
 
         self.setCellWidget(row, 0, QLineEdit())
         self.cellWidget(row, 0).setText(node.path_sort_key)
+        self.blockSignals(False)
 
     def generate_save_dict(self) -> dict[MFLIAbstractNode, str]:
         """
