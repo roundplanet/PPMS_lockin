@@ -5,6 +5,8 @@ Created on Tue Oct 13 12:33:56 2026
 @author: Administrator
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 from .daq_server import DAQServer

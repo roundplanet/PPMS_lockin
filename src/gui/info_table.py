@@ -49,6 +49,29 @@ class InfoTable(QTableWidget):
         delete_tb.clicked.connect(lambda _=False, tb=delete_tb: self._delete_row_of_tb(tb))
         self.setCellWidget(row, 2, delete_tb)
 
+    def add_entry(self, name: str, value: str) -> None:
+        """
+        Adds a filled entry to the table. Empty rows are removed first, so that the new entry is
+        placed after the existing entries, and a blank row is appended again afterwards.
+
+        Parameters
+        ----------
+        name : str
+            The name of the entry.
+        value : str
+            The value of the entry.
+
+        Returns
+        -------
+        None
+        """
+
+        for row in reversed(range(self.rowCount())):
+            if self._is_blank(row):
+                self.removeRow(row)
+        self.add_row(name, value)
+        self.ensure_blank_row()
+
     def _delete_row_of_tb(self, tb: QToolButton) -> None:
         row: int = self.indexAt(tb.pos()).row()
         if row >= 0:

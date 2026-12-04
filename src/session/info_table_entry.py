@@ -5,6 +5,8 @@ Created on Wed Dec  2 14:06:56 2026
 @author: Administrator
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
@@ -15,14 +17,17 @@ class InfoTableEntry:
 
     Attributes
     ----------
-
+    info_name : str
+        The name of the info entry, written as the second field of the INFO line in the header.
+    info_value : str
+        The value of the info entry, written as the third field of the INFO line in the header.
     """
 
     info_name: str = ""
     info_value: str = ""
 
     @classmethod
-    def from_dict(cls, d: dict) -> StreamingTableEntry:
+    def from_dict(cls, d: dict) -> InfoTableEntry:
         """
         Creats the class from the information given in the dictionary.
 
@@ -33,7 +38,7 @@ class InfoTableEntry:
 
         Returns
         -------
-        StreamingTableEntry
+        InfoTableEntry
             The constructed class.
         """
         return cls(**d)

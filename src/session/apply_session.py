@@ -170,9 +170,23 @@ def load_save_settings_dataclass(save_settings: SaveSettings, w: DAQServerWidget
 
 
 def load_info_table_entry_dataclass(info_table_entry: InfoTableEntry, w: DAQServerWidget) -> None:
-    w.info_nodes_table.removeRow(0)
-    w.info_nodes_table.add_row(info_table_entry.info_name, info_table_entry.info_value)
-    w.info_nodes_table.ensure_blank_row()
+    """
+    Takes the information of the info table entry and appends it to the info table in the given
+    DAQ server widget.
+
+    Parameters
+    ----------
+    info_table_entry : InfoTableEntry
+        The info table entry, which should be added to the info table.
+    w : DAQServerWidget
+        The DAQ server widget, which should be configured.
+
+    Returns
+    -------
+    None
+    """
+
+    w.info_nodes_table.add_entry(info_table_entry.info_name, info_table_entry.info_value)
 
 
 def load_header_table_entry_dataclass(

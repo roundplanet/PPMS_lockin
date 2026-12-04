@@ -5,6 +5,8 @@ Created on Tue Oct 13 12:03:40 2026
 @author: Administrator
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 

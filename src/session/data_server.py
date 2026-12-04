@@ -5,6 +5,8 @@ Created on Tue Oct 13 12:31:08 2026
 @author: Administrator
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 
@@ -17,14 +19,14 @@ class DataServer:
     ----------
     host : str
         The host of the data server.
-    port : int
-        The port of the data server.
+    port : str
+        The port of the data server. It is stored as a string, as it is entered in a QLineEdit.
     connected : bool
         If the DAQ server was connected to the data server.
     """
 
     host: str = "localhost"
-    port: int = 8004
+    port: str = "8004"
     connected: bool = False
 
     @classmethod
@@ -43,4 +45,8 @@ class DataServer:
             The constructed class.
         """
 
-        return cls(**d)
+        return cls(
+            host=d.get("host", "localhost"),
+            port=str(d.get("port", "8004")),
+            connected=d.get("connected", False),
+        )
