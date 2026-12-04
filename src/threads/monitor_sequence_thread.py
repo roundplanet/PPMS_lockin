@@ -109,11 +109,9 @@ class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-insta
         with open(self.sequence_filename, "r", encoding="utf-8") as f:
             for line in f:
                 if line.startswith("REM"):
-                    if line.split(" ")[1] == "CHANGE_PREFIX":
-                        new_prefix: str = line.split(" ")[2]
-                        if new_prefix[-1] == "\n":
-                            new_prefix: str = new_prefix[:-1]
-                        prefix: str = new_prefix
+                    parts: list[str] = line.split()
+                    if len(parts) >= 3 and parts[1] == "CHANGE_PREFIX":
+                        prefix: str = parts[2]
                 elif line.startswith("!"):
                     pass
                 else:
