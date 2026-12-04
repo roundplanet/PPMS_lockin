@@ -11,16 +11,17 @@ from functools import cached_property
 
 import numpy as np
 
+from .mfli_abstract_node import MFLIAbstractNode
+
 if TYPE_CHECKING:
-    import numpy as np
     from .mfli_leaf_node import MFLILeafNode
     from .mfli_node_container import MFLINodeContainer
 
 
-class MFLIDemodPolarAmplitudeNode:
+class MFLIDemodPolarAmplitudeNode(MFLIAbstractNode):
 
     def __init__(self, x: MFLILeafNode, y: MFLILeafNode) -> None:
-        self.nodes: tuple[MFLILeafNode] = (x, y)
+        super().__init__((x, y))
 
     @classmethod
     def populate_container(cls, container: MFLINodeContainer):
@@ -78,15 +79,8 @@ class MFLIDemodPolarAmplitudeNode:
         return "Holds the polar amplitude of the x and y contribution from this demodulator."
 
     @cached_property
-    def readable(self) -> str:
+    def readable(self) -> bool:
         return True
-
-    def compute_mean(self, output: np.ndarray) -> float:
-        rad = np.radians(output)
-        return float(np.degrees(np.arctan2(np.mean(np.sin(rad)), np.mean(np.cos(rad)))))
-
-    def compute_std(self, output: np.ndarray) -> float:
-        return float(np.std(np.unwrap(np.radians(output), period=2 * np.pi)) * 180 / np.pi)
 
     def extract_output(self, flat_dict: dict[str, np.ndarray | float]) -> np.ndarray | float | None:
         try:

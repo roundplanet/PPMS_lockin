@@ -119,7 +119,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         self.nodes_to_evaluate_std: list[MFLIAbstractNode] = nodes_to_evaluate_std or []
         self.nodes_to_evaluate_len: list[MFLIAbstractNode] = nodes_to_evaluate_len or []
         self.nodes_in_header: list[MFLIAbstractNode] = nodes_in_header or []
-        self.nodes_save_names: dict[str, str] = nodes_save_names or {}
+        self.nodes_save_names: dict[MFLIAbstractNode, str] = nodes_save_names or {}
         self.info_entries: list[tuple[str, str]] = info_entries or []
         self.force_new_file: bool = force_new_file
         self.save_temperature: bool = save_temperature
@@ -143,7 +143,7 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
             The list containing all column headers for the new .dat file.
         """
 
-        result: str = []
+        result: list[str] = []
         if self.save_temperature:
             result.append("Temperature [K]")
         if self.save_field:
@@ -221,12 +221,12 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
 
         if not os.path.isfile(self.filename):
             return self.filename
+        root, ext = os.path.splitext(self.filename)
         for i in range(10000):
-            if not os.path.isfile(
-                self.filename.split(".")[0] + f"_{i:04}." + self.filename.split(".")[1]
-            ):
-                break
-        return self.filename.split(".")[0] + f"_{i:04}." + self.filename.split(".")[1]
+            candidate: str = f"{root}_{i:04}{ext}"
+            if not os.path.isfile(candidate):
+                return candidate
+        raise FileExistsError(f"No free filename found for '{self.filename}'")
 
     def create_file(self) -> None:
         """
@@ -241,7 +241,8 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
             self.filename: str = self.generate_filename()
         self.datafile.add_multiple_columns(self.generate_column_headers())
         self.datafile.create_file_and_write_header(
-            self.filename, self.filename[:-4] + self.generate_nodes_in_header_info()
+            self.filename,
+            os.path.splitext(self.filename)[0] + self.generate_nodes_in_header_info(),
         )
 
     def configure_daq(self) -> None:
@@ -255,7 +256,6 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         all_subscribable_paths: list[str] = []
         for node in self.nodes_to_evaluate:
             all_subscribable_paths += node.paths_subscribable
-        print(all_subscribable_paths)
         for path_subscribable in set(all_subscribable_paths):
             self.daq.subscribe(path_subscribable)
 
