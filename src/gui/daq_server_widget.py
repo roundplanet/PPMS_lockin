@@ -49,6 +49,12 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
     streaming_nodes_table : StreamingNodesTable
         The table in which all nodes are displayed, which values will be continuously saved during
         the measurement.
+    info_nodes_table : InfoTable
+        The table in which the user can enter custom name/value pairs, which are saved in the
+        header of the .dat file.
+    configure_node_dialog : SelectNodesToLogDialog | None
+        The dialog to select the nodes which should be logged. It is created after the connection
+        to the data server is established.
     """
 
     def __init__(self) -> None:

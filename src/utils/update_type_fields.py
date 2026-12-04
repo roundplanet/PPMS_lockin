@@ -91,6 +91,7 @@ def learn(
 
 
 def main() -> None:
+    """Parse the arguments, learn the unknown composite types and update the JSON file."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--device", default="dev3206", help="device serial, e.g. dev3206")
     parser.add_argument("--host", default="localhost", help="Data Server host")

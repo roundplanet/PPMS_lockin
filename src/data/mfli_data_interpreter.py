@@ -23,7 +23,7 @@ class MFLIDataInterpreter:
 
     Parameters
     ----------
-    nodes_to_interprete : list[MFLIAbstractNode]
+    nodes_to_evaluate : list[MFLIAbstractNode]
         The list of nodes which data should be saved.
     nodes_to_evaluate_std : list[MFLIAbstractNode]
         The list of nodes which standard deviation should be saved.

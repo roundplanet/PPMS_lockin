@@ -17,10 +17,18 @@ if TYPE_CHECKING:
 
 class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-instance-attributes
     """
-    A thread to monitor the sequence executing by the PPMS by checking the state/line of the
-    sequence via the active logfile. If the user includes a 'CHANGE_PREFIX' remark in the sequence,
-    the thread recognizes and changes the filename with the correct prefix. If the sequence has
-    terminated, the thread will recognize this and abort the measurement.
+    A thread to monitor the sequence executed by the PPMS by checking the state/line of the
+    sequence via the active logfile. If the user includes a remark 'REM CHANGE_PREFIX <prefix>' in
+    the sequence, the thread recognizes it and changes the filename prefix accordingly, as soon as
+    the sequence reaches the next line. If the sequence has terminated (the status stays idle for
+    more than ten logfile lines), the thread aborts the measurement.
+
+    The thread never changes the GUI directly. It emits the signals abort_requested and
+    prefix_change_requested of the main window, which are handled in the GUI thread.
+
+    The line number in the 'Seq Stat ()' column of the logfile counts the executable lines of the
+    sequence. Remark lines (REM) and header lines (starting with '!') don't count, which was
+    verified on the instrument.
 
     Parameters
     ----------

@@ -22,6 +22,26 @@ from .mfli_abstract_node import MFLIAbstractNode
 
 
 class MFLILeafNode(MFLIAbstractNode):
+    """
+    A node which corresponds to exactly one value of the MFLI. This is either a simple node of
+    the data server (Integer, Double or String) or a single field of a composite node, e.g. the
+    field 'x' of a ZIDemodSample node.
+
+    Parameters
+    ----------
+    mfli_node_info : MFLINodeInfo
+        The information node of the data server, on which this leaf node is based.
+    composite_field : str
+        The name of the field inside the composite node, e.g. 'x' or 'time/dataloss'. It is
+        empty for non-composite nodes. The default is "".
+
+    Attributes
+    ----------
+    nodes : tuple[MFLINodeInfo]
+        A tuple which only contains the information node of the data server.
+    composite_field : str
+        The name of the field inside the composite node. It is empty for non-composite nodes.
+    """
 
     def __init__(self, mfli_node_info: MFLINodeInfo, composite_field: str = "") -> None:
         super().__init__((mfli_node_info,))
@@ -29,6 +49,23 @@ class MFLILeafNode(MFLIAbstractNode):
 
     @classmethod
     def populate_container(cls, container: MFLINodeContainer, daq_list_nodes_json: str) -> None:
+        """
+        Adds a leaf node for every node of the data server to the given container. Composite nodes
+        are split up into one leaf node per field. The fields of each composite type are read from
+        type_fields.json; unknown composite types are skipped with a message.
+
+        Parameters
+        ----------
+        container : MFLINodeContainer
+            The node container which should be populated.
+        daq_list_nodes_json : str
+            The JSON string returned by ziDAQServer.listNodesJSON, which describes all nodes.
+
+        Returns
+        -------
+        None
+        """
+
         composite_classes: dict[str, list[str]] = json.loads(
             Path(__file__).with_name("type_fields.json").read_text(encoding="utf-8")
         )
@@ -46,6 +83,16 @@ class MFLILeafNode(MFLIAbstractNode):
 
     @cached_property
     def paths(self) -> list[str]:
+        """
+        The full path of the leaf node. For fields of composite nodes, the name of the field is
+        appended to the path of the composite node, e.g. '/dev1234/demods/0/sample/x'.
+
+        Returns
+        -------
+        list[str]
+            A list containing the path of the leaf node.
+        """
+
         result: list[str] = []
         for node in self.nodes:
             if self.composite:
@@ -56,6 +103,16 @@ class MFLILeafNode(MFLIAbstractNode):
 
     @cached_property
     def paths_subscribable(self) -> list[str]:
+        """
+        The path to which the DAQ server has to subscribe to receive the data of this node. For
+        fields of composite nodes, this is the path of the composite node itself.
+
+        Returns
+        -------
+        list[str]
+            A list containing the subscribable path.
+        """
+
         result: list[str] = []
         for node in self.nodes:
             result.append(node.path)
@@ -63,6 +120,16 @@ class MFLILeafNode(MFLIAbstractNode):
 
     @cached_property
     def path_sort_key(self) -> str:
+        """
+        The unique key of the node, which is the full path of the leaf node. It is used to sort the
+        container, as column key and to identify the node in saved sessions.
+
+        Returns
+        -------
+        str
+            The full path of the leaf node.
+        """
+
         return self.paths[0]
 
     @cached_property
@@ -83,6 +150,16 @@ class MFLILeafNode(MFLIAbstractNode):
 
     @cached_property
     def node_type_casting(self) -> callable:
+        """
+        The type to which the streamed value is cast: int for Integer nodes and float for Double
+        nodes and fields of composite nodes. String nodes are not cast, so None is returned.
+
+        Returns
+        -------
+        callable | None
+            The type to which the value should be cast.
+        """
+
         if "Integer" in self.node_type:
             return int
         if "Double" in self.node_type:
@@ -159,6 +236,21 @@ class MFLILeafNode(MFLIAbstractNode):
         return self.nodes[0].composite
 
     def extract_output(self, flat_dict: dict) -> np.ndarray | float | int | str | None:
+        """
+        Extracts the values of this node from the flattened poll dictionary. Non-composite nodes
+        are streamed with a value and a timestamp, so the key is expanded by '/value'.
+
+        Parameters
+        ----------
+        flat_dict : dict
+            The flattened dictionary from the poll request of the DAQ server.
+
+        Returns
+        -------
+        np.ndarray | float | int | str | None
+            The values of the node, or None if the poll did not contain new data for it.
+        """
+
         try:
             if self.composite:
                 return flat_dict[self.path_sort_key]

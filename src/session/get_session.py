@@ -177,6 +177,22 @@ def create_save_settings_dataclass(w: DAQServerWidget) -> SaveSettings:
 
 
 def create_info_table_entry_dataclass(name: str, value: str) -> InfoTableEntry:
+    """
+    Creates an InfoTableEntry object, which holds all needed information from an info table entry.
+
+    Parameters
+    ----------
+    name : str
+        The name of the entry.
+    value : str
+        The value of the entry.
+
+    Returns
+    -------
+    InfoTableEntry
+        The created info table entry.
+    """
+
     info_table_entry: InfoTableEntry = InfoTableEntry()
     info_table_entry.info_name: str = name
     info_table_entry.info_value: str = value

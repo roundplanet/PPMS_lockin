@@ -22,7 +22,9 @@ if TYPE_CHECKING:
 
 class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, too-many-arguments, too-many-positional-arguments
     """
-    A class to hold all information of a node from the MFLI to which the DAQ can subscribe to.
+    A class which creates a MultiVu .dat file and writes the data of the MFLI together with the
+    current status of the PPMS to it. Each call of acquire_data polls the DAQ server once and
+    writes one data row.
 
     Parameters
     ----------
@@ -47,6 +49,9 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
     nodes_save_names : dict[MFLIAbstractNode, str] | None
         A dictionary, which maps a node to the corresponding name of this column in the new .dat
         file. The default is None, which results in an empty dictionary.
+    info_entries : list[tuple[str, str]] | None
+        Custom name/value pairs from the info table, which are written as INFO lines into the
+        header of the new .dat file. The default is None, which results in an empty list.
     force_new_file : bool
         A new file will be created, also if it exists already. The default is True.
     save_temperature : bool
@@ -79,6 +84,9 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
     nodes_save_names : dict[MFLIAbstractNode, str] | None
         A dictionary, which maps a node to the corresponding name of this column in the new .dat
         file.
+    info_entries : list[tuple[str, str]]
+        Custom name/value pairs, which are written as INFO lines into the header of the new .dat
+        file.
     force_new_file : bool
         A new file will be created, also if it exists already.
     save_temperature : bool
@@ -92,6 +100,10 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
     mfli_data_interpreter : MFLIDataInterpreter
         The interpreter which will convert the pulled data from the MFLI according to the given
         nodes and computes the standard deviation and/or length of the data, if needed.
+    column_mapping : dict[str, str]
+        Maps the path_sort_key of a node (with the suffix '_std' or '_len' for the additional
+        columns) to the name of its column in the .dat file. It is filled by
+        generate_column_headers.
 
     """
 
