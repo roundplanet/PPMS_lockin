@@ -23,7 +23,8 @@ from pathlib import Path
 
 import zhinst.core as zi
 
-DEFAULT_CACHE = Path(__file__).with_name("type_fields.json")
+# type_fields.json lives in src/data, next to the node classes which read it.
+DEFAULT_CACHE = Path(__file__).resolve().parent.parent / "data" / "type_fields.json"
 
 
 def flatten(d: dict, prefix: str = "") -> dict:
@@ -42,7 +43,7 @@ def load_cache(path: Path) -> dict[str, list[str]]:
     if not path.exists():
         return {}
     try:
-        cache = json.loads(path.read_text())
+        cache = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as err:
         sys.exit(f"{path} is not valid JSON ({err}). Nothing was changed.")
     if not isinstance(cache, dict):
@@ -136,7 +137,7 @@ def main() -> None:
     merged = dict(cache)  # existing entries stay exactly as they are
     for node_type, fields in learned.items():
         merged.setdefault(node_type, fields)
-    args.cache.write_text(json.dumps(merged, indent=2))
+    args.cache.write_text(json.dumps(merged, indent=2), encoding="utf-8")
     print(f"\nAdded {len(learned)} type(s) to {args.cache}")
 
 
