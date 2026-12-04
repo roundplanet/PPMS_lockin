@@ -42,3 +42,13 @@ test_dat_files/
 
 # QD files
 QdMultiVu.log
+
+# Measurement output (MultiVu .dat files) and logs
+*.dat
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Claude Code (worktrees, local settings)
+.claude/
