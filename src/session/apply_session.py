@@ -130,7 +130,8 @@ def load_configuration_dataclass(configuration: Configuration, w: DAQServerWidge
 
     w.temperature_cb.setChecked(configuration.temperature_selected)
     w.field_cb.setChecked(configuration.field_selected)
-    w.rotator_pos_cb.setChecked(configuration.rotator_position_selected)
+    # The rotator position is not implemented yet, so the option always stays disabled.
+    w.rotator_pos_cb.setChecked(False)
     w.sampling_rate_dsb.setValue(configuration.sampling_rate)
 
     for leaf_item in w.configure_node_dialog._leaf_items():  # pylint: disable=protected-access

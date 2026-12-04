@@ -57,6 +57,8 @@ class PPMSStatusThread(threading.Thread):
                         time.sleep(0.01)
                         field, _ = client.get_field()
                         self.ppms_status_values.update({"temperature": temperature, "field": field})
+                        # TODO: read the rotator position as well. Until then, the rotator option
+                        # is disabled in DAQServerWidget.
                     except Exception as e:  # pylint: disable=broad-exception-caught
                         print(f"Polling error: {e}")
                     self.stop_event.wait(self.interval - (time.time() - start))

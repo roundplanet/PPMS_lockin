@@ -55,6 +55,14 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
         super().__init__()
         uic.loadUi(str(Path(__file__).parent / "ui-files" / "data_server_widget.ui"), self)
 
+        # The rotator position is not read from the PPMS yet (see PPMSStatusThread), so the option
+        # is disabled until it is implemented.
+        self.rotator_pos_cb.setChecked(False)
+        self.rotator_pos_cb.setEnabled(False)
+        self.rotator_pos_lb.setEnabled(False)
+        self.rotator_pos_cb.setToolTip("not implemented yet")
+        self.rotator_pos_lb.setToolTip("not implemented yet")
+
         self.node_container: MFLINodeContainer = MFLINodeContainer()
         self.daq: ziDAQServer | None = None
         self.connected: bool = False
