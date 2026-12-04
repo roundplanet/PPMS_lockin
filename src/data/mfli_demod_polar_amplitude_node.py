@@ -54,13 +54,6 @@ class MFLIDemodPolarAmplitudeNode:
         return result
 
     @cached_property
-    def paths_streaming(self) -> list[str]:
-        result: list[str] = []
-        for node in self.nodes:
-            result += node.paths
-        return result
-
-    @cached_property
     def path_sort_key(self) -> str:
         return self.nodes[0].paths[0][:-1] + "polar_amplitude"
 

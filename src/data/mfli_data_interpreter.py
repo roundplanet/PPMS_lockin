@@ -24,29 +24,20 @@ class MFLIDataInterpreter:
     Parameters
     ----------
     nodes_to_interprete : list[MFLIAbstractNode]
-        The list of nodes which data should be taken from the nested dictionary
-        of the Lockin.
+        The list of nodes which data should be saved.
     nodes_to_evalueate_std : list[MFLIAbstractNode]
-        The list of nodes which standard deviation of the data from the nested
-        dictionary should be saved.
+        The list of nodes which standard deviation should be saved.
     nodes_to_evaluate_len : list[MFLIAbstractNode]
-        The list of nodes which lenght of the data from the nested dictionary
-        should be saved.
+        The list of nodes which lenght of the data should be saved.
 
     Attributes
     ----------
     nodes_to_interprete : list[MFLIAbstractNode]
-        The list of nodes which data should be taken from the nested dictionary
-        of the Lockin.
-    _nti_path_streaming : dict[str, MFLIAbstractNode]
-        Maps the streaming path of a node to its MFLIAbstractNode item. Is
-        neccessary to construct due to composite datatypes.
+        The list of nodes which data should be saved.
     nodes_to_evalueate_std : list[MFLIAbstractNode]
-        The list of nodes which standard deviation of the data from the nested
-        dictionary should be saved.
+        The list of nodes which standard deviation should be saved.
     nodes_to_evaluate_len : list[MFLIAbstractNode]
-        The list of nodes which lenght of the data from the nested dictionary
-        should be saved.
+        The list of nodes which lenght of the data should be saved.
 
     """
 
@@ -102,7 +93,7 @@ class MFLIDataInterpreter:
         Interpretes the nested dictionary. Therefore the data corresponding to the definded nodes
         in the class is read out and if neccessary, the standard deviation and the length of the
         responses are also calculated. In the end there will be a flat dictionary with the node
-        streaming paths as the keys and the corresponding value.
+        sort key paths as the keys and the corresponding value.
 
         Parameters
         ----------
@@ -114,10 +105,6 @@ class MFLIDataInterpreter:
         dict[str, float | int | str]
             The flatten dictionary after interpreting.
 
-        Raises
-        ------
-        ValueError
-            If a type from a node is not knwon.
         """
 
         result: dict[str, float | int | str] = {}

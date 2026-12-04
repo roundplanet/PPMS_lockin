@@ -62,16 +62,6 @@ class MFLILeafNode(MFLIAbstractNode):
         return result
 
     @cached_property
-    def paths_streaming(self) -> list[str]:
-        result: list[str] = []
-        for node in self.nodes:
-            if self.composite:
-                result.append(node.path)
-            else:
-                result.append(node.path + "/value")
-        return result
-
-    @cached_property
     def path_sort_key(self) -> str:
         return self.paths[0]
 
@@ -92,7 +82,7 @@ class MFLILeafNode(MFLIAbstractNode):
         return self.nodes[0].node_type
 
     @cached_property
-    def node_type_casting(self) -> int | float:
+    def node_type_casting(self) -> callable:
         if "Integer" in self.node_type:
             return int
         if "Double" in self.node_type:
