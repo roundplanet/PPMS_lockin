@@ -71,20 +71,22 @@ class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-insta
 
     def get_seq_stat_index(self) -> int:
         """
-        Returns the index of the 'Seq Stat ()' column in the header of the .dat file.
+        Returns the index of the 'Seq Stat ()' column in the header of the logfile.
 
         Returns
         -------
         int
-            The index of the column for the sequence status.
+            The index of the column for the sequence status, or -1 if the column is not found.
         """
 
-        with open(self.log_filename, "r", encoding="utf-8") as f:
+        with open(self.log_filename, "r", encoding="utf-8", errors="replace") as f:
             next_is_data_line: bool = False
             for line in f:
                 if next_is_data_line:
-                    index: str = line.split(",").index("Seq Stat ()")
-                    return index
+                    columns: list[str] = [column.strip() for column in line.split(",")]
+                    if "Seq Stat ()" in columns:
+                        return columns.index("Seq Stat ()")
+                    return -1
                 if line.startswith("[Data]"):
                     next_is_data_line = True
         return -1
@@ -138,9 +140,12 @@ class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-insta
         None
         """
 
-        value: float = float(line.split(b",")[self.seq_stat_index])
-        seq_line: int = int(str(value).split(".")[0])  # pylint: disable=use-maxsplit-arg
-        status: int = int(str(value).split(".")[1])
+        try:
+            value: float = float(line.split(b",")[self.seq_stat_index])
+            seq_line: int = int(str(value).split(".")[0])  # pylint: disable=use-maxsplit-arg
+            status: int = int(str(value).split(".")[1])
+        except (ValueError, IndexError):
+            return  # empty or malformed line, e.g. while MultiVu is still writing it
         if not self.measurement_started:
             if status != 0:
                 self.measurement_started: bool = True
@@ -149,14 +154,16 @@ class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-insta
             if status == 0:
                 self.amount_of_idle_calls += 1
                 if self.amount_of_idle_calls > 10:
-                    self.main_window.on_abort(None)
-                    return
+                    self.stop_event.set()
+                    self.main_window.abort_requested.emit()
                 return
             self.amount_of_idle_calls: int = 0
+            if not 0 < seq_line <= len(self.prefix_list):
+                return
             prefix: str = self.prefix_list[seq_line - 1]
             if prefix != self.current_seq_prefix:
-                self.main_window.change_prefix(prefix)
                 self.current_seq_prefix: str = prefix
+                self.main_window.prefix_change_requested.emit(prefix)
 
     def run(self) -> None:
         """
@@ -168,6 +175,12 @@ class MonitorSequenceThread(threading.Thread):  # pylint: disable=too-many-insta
         None
         """
 
+        if self.seq_stat_index < 0:
+            print(
+                f"Column 'Seq Stat ()' not found in logfile '{self.log_filename}'. "
+                "The sequence won't be monitored."
+            )
+            return
         offset: int = os.path.getsize(self.log_filename)
         buf: bytes = b""
         while not self.stop_event.is_set():

@@ -15,7 +15,7 @@ from dataclasses import asdict
 
 from PyQt6 import uic
 from PyQt6.QtWidgets import QMainWindow, QFileDialog, QMessageBox
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal, pyqtSlot
 
 
 from .daq_server_tab_widget import DAQServerTabWidget
@@ -66,8 +66,17 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         If the measurement is paused at the moment.
     measurement_prefix_change : bool
         If the prefix of the filename is changed at the moment.
+    abort_requested : pyqtSignal
+        Emitted by worker threads (e.g. the MonitorSequenceThread) to abort the measurement. The
+        signal is delivered to the GUI thread, as Qt widgets must only be changed from there.
+    prefix_change_requested : pyqtSignal(str)
+        Emitted by worker threads to change the filename prefix. The signal is delivered to the GUI
+        thread.
 
     """
+
+    abort_requested: pyqtSignal = pyqtSignal()
+    prefix_change_requested: pyqtSignal = pyqtSignal(str)
 
     def __init__(self) -> None:
         super().__init__()
@@ -97,6 +106,8 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         self.start_pb.clicked.connect(self.on_start)
         self.pause_pb.clicked.connect(self.on_pause)
         self.abort_pb.clicked.connect(self.on_abort)
+        self.abort_requested.connect(self._on_abort_requested)
+        self.prefix_change_requested.connect(self.change_prefix)
 
         self.actionsave.triggered.connect(self.on_session_save)
         self.actionload.triggered.connect(self.on_session_load)
@@ -197,11 +208,26 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         self.logfile_le.setEnabled(not event)
         self.logfile_browse_pb.setEnabled(not event)
 
+    @pyqtSlot()
+    def _on_abort_requested(self) -> None:
+        """
+        Slot for the abort_requested signal, which aborts the measurement in the GUI thread.
+
+        Returns
+        -------
+        None
+        """
+
+        self.on_abort(None)
+
+    @pyqtSlot(str)
     def change_prefix(self, new_prefix: str) -> None:
         """
         Changes the prefix of the filename for the .dat file. Therefore the measurement will be
         terminated, the prefix will be changed and after a short sleep the measurement will be
-        started again.
+        started again. It is called in the GUI thread via the prefix_change_requested signal,
+        which the MonitorSequenceThread emits. The GUI is blocked shortly while the measurement
+        threads are joined.
 
         Parameters
         ----------
@@ -213,14 +239,12 @@ class PPMSLockinMeasurementMainWindow(QMainWindow):  # pylint: disable=too-many-
         None
         """
 
-        print("in change_prefix")
         self.measurement_prefix_change: bool = True
         self.on_abort(None)
         self.filename_prefix_le.setText(new_prefix)
         time.sleep(0.25)
         self.on_start(None)
         self.measurement_prefix_change: bool = False
-        print("out of change_prefix")
 
     def on_start(self, event: QEvent) -> None:  # pylint: disable=unused-argument
         """
