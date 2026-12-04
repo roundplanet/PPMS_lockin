@@ -1,0 +1,5 @@
+# Tested with Python 3.14 and the versions given in the comments.
+PyQt6>=6.5        # 6.9.1
+numpy>=1.25       # 2.5.3 (np.unwrap with period= needs >= 1.21)
+zhinst-core       # 26.7.2.5, should match the LabOne version of the data server
+MultiPyVu>=2.0    # 3.6.1
