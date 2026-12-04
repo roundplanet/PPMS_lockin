@@ -20,7 +20,7 @@ from .streaming_table_entry import StreamingTableEntry
 from .info_table_entry import InfoTableEntry
 
 if TYPE_CHECKING:
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
     from ..gui.ppms_lockin_measurement_main_window import PPMSLockinMeasurementMainWindow
     from ..gui.daq_server_widget import DAQServerWidget
@@ -164,8 +164,8 @@ def create_save_settings_dataclass(w: DAQServerWidget) -> SaveSettings:
             create_header_table_entry_dataclass(node, custom_name)
         )
 
-    std_list: list[MFLILeafNodeInfo] = w.streaming_nodes_table.generate_std_list()
-    len_list: list[MFLILeafNodeInfo] = w.streaming_nodes_table.generate_len_list()
+    std_list: list[MFLIAbstractNode] = w.streaming_nodes_table.generate_std_list()
+    len_list: list[MFLIAbstractNode] = w.streaming_nodes_table.generate_len_list()
     for node, custom_name in w.streaming_nodes_table.generate_save_dict().items():
         save_settings.streaming_table_entries.append(
             create_streaming_table_entry_dataclass(
@@ -184,14 +184,14 @@ def create_info_table_entry_dataclass(name: str, value: str) -> InfoTableEntry:
 
 
 def create_header_table_entry_dataclass(
-    node: MFLILeafNodeInfo, custom_name: str
+    node: MFLIAbstractNode, custom_name: str
 ) -> HeaderTableEntry:
     """
     Creates a HeaderTableEntry object, which holds all needed information from a header table entry.
 
     Parameters
     ----------
-    node : MFLILeafNodeInfo
+    node : MFLIAbstractNode
         The node which is displayed in the header table.
     custom_name : str
         The costum name of the node.
@@ -209,7 +209,7 @@ def create_header_table_entry_dataclass(
 
 
 def create_streaming_table_entry_dataclass(
-    node: MFLILeafNodeInfo, custom_name: str, std_dev_selected: bool, len_selected: bool
+    node: MFLIAbstractNode, custom_name: str, std_dev_selected: bool, len_selected: bool
 ) -> StreamingTableEntry:
     """
     Creates a StreamingTableEntry object, which holds all needed information from a streaming table
@@ -217,7 +217,7 @@ def create_streaming_table_entry_dataclass(
 
     Parameters
     ----------
-    node : MFLILeafNodeInfo
+    node : MFLIAbstractNode
         The node which is displayed in the streaming table.
     custom_name : str
         The costum name of the node.

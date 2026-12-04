@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from PyQt6.QtCore import QEvent
 
     from .daq_server_widget import DAQServerWidget
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
 DATA_ROLE = Qt.ItemDataRole.UserRole
 CHECKED = Qt.CheckState.Checked

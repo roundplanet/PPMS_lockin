@@ -14,7 +14,7 @@ DATA_ROLE = Qt.ItemDataRole.UserRole
 CHECKED = Qt.CheckState.Checked
 
 if TYPE_CHECKING:
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
     from ..gui.ppms_lockin_measurement_main_window import PPMSLockinMeasurementMainWindow
     from ..gui.daq_server_widget import DAQServerWidget
@@ -134,7 +134,7 @@ def load_configuration_dataclass(configuration: Configuration, w: DAQServerWidge
     w.sampling_rate_dsb.setValue(configuration.sampling_rate)
 
     for leaf_item in w.configure_node_dialog._leaf_items():  # pylint: disable=protected-access
-        node: MFLILeafNodeInfo = leaf_item.data(0, DATA_ROLE)
+        node: MFLIAbstractNode = leaf_item.data(0, DATA_ROLE)
         if node.path_sort_key in configuration.selected_header_nodes:
             leaf_item.setCheckState(1, CHECKED)
         if node.path_sort_key in configuration.selected_streaming_nodes:
@@ -194,7 +194,7 @@ def load_header_table_entry_dataclass(
     None
     """
 
-    used_header_nodes: dict[str, MFLILeafNodeInfo] = {
+    used_header_nodes: dict[str, MFLIAbstractNode] = {
         node.path_sort_key: node for node in w.configure_node_dialog.get_only_header_checked_nodes()
     }
     node_path: str = header_table_entry.node_path
@@ -226,7 +226,7 @@ def load_streaming_table_entry_dataclass(
     None
     """
 
-    used_streaming_nodes: dict[str, MFLILeafNodeInfo] = {
+    used_streaming_nodes: dict[str, MFLIAbstractNode] = {
         node.path_sort_key: node for node in w.configure_node_dialog.get_only_checked_nodes()
     }
     node_path: str = streaming_table_entry.node_path

@@ -15,7 +15,7 @@ import MultiPyVu as mpv
 from .mfli_data_interpreter import MFLIDataInterpreter
 
 if TYPE_CHECKING:
-    from .mfli_leaf_node_info import MFLILeafNodeInfo
+    from .mfli_abstract_node import MFLIAbstractNode
     from ..threads.ppms_status_values import PPMSStatusValues
     from zhinst.core import ziDAQServer
 
@@ -33,18 +33,18 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         etc.
     daq : ziDAQServer
         The DAQ server, from which the data is saved in this datafile.
-    nodes_to_evaluate : list[MFLILeafNodeInfo]
+    nodes_to_evaluate : list[MFLIAbstractNode]
         The list of nodes which should be evaluated from the pulled data of the MFLI.
-    nodes_to_evaluate_std : list[MFLILeafNodeInfo] | None
+    nodes_to_evaluate_std : list[MFLIAbstractNode] | None
         The list of nodes which standard deviation from the pulled data of the MFLI should be
         computed and saved. The default is None, which results in an empty list.
-    nodes_to_evaluate_len : list[MFLILeafNodeInfo] | None
+    nodes_to_evaluate_len : list[MFLIAbstractNode] | None
         The list of nodes which length from the pulled data of the MFLI should be computed and
         saved. The default is None, which results in an empty list.
-    nodes_in_header : list[MFLILeafNodeInfo] | None
+    nodes_in_header : list[MFLIAbstractNode] | None
         The list of nodes which should be only saved once in the header of the new .dat file.
         The default is None, which results in an empty list.
-    nodes_save_names : dict[MFLILeafNodeInfo, str] | None
+    nodes_save_names : dict[MFLIAbstractNode, str] | None
         A dictionary, which maps a node to the corresponding name of this column in the new .dat
         file. The default is None, which results in an empty dictionary.
     force_new_file : bool
@@ -66,17 +66,17 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         etc.
     daq : ziDAQServer
         The DAQ server, from which the data is saved in this datafile.
-    nodes_to_evaluate : list[MFLILeafNodeInfo]
+    nodes_to_evaluate : list[MFLIAbstractNode]
         The list of nodes which should be evaluated from the pulled data of the MFLI.
-    nodes_to_evaluate_std : list[MFLILeafNodeInfo] | None
+    nodes_to_evaluate_std : list[MFLIAbstractNode] | None
         The list of nodes which standard deviation from the pulled data of the MFLI should be
         computed and saved.
-    nodes_to_evaluate_len : list[MFLILeafNodeInfo] | None
+    nodes_to_evaluate_len : list[MFLIAbstractNode] | None
         The list of nodes which length from the pulled data of the MFLI should be computed and
         saved.
-    nodes_in_header : list[MFLILeafNodeInfo] | None
+    nodes_in_header : list[MFLIAbstractNode] | None
         The list of nodes which should be only saved once in the header of the new .dat file.
-    nodes_save_names : dict[MFLILeafNodeInfo, str] | None
+    nodes_save_names : dict[MFLIAbstractNode, str] | None
         A dictionary, which maps a node to the corresponding name of this column in the new .dat
         file.
     force_new_file : bool
@@ -100,11 +100,11 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         filename: str,
         ppms_status_values: PPMSStatusValues,
         daq: ziDAQServer,
-        nodes_to_evaluate: list[MFLILeafNodeInfo],
-        nodes_to_evaluate_std: list[MFLILeafNodeInfo] | None = None,
-        nodes_to_evaluate_len: list[MFLILeafNodeInfo] | None = None,
-        nodes_in_header: list[MFLILeafNodeInfo] | None = None,
-        nodes_save_names: dict[MFLILeafNodeInfo, str] | None = None,
+        nodes_to_evaluate: list[MFLIAbstractNode],
+        nodes_to_evaluate_std: list[MFLIAbstractNode] | None = None,
+        nodes_to_evaluate_len: list[MFLIAbstractNode] | None = None,
+        nodes_in_header: list[MFLIAbstractNode] | None = None,
+        nodes_save_names: dict[MFLIAbstractNode, str] | None = None,
         info_entries: list[tuple[str, str]] | None = None,
         force_new_file: bool = True,
         save_temperature: bool = True,
@@ -115,10 +115,10 @@ class MultiVuDataFileHandler:  # pylint: disable=too-many-instance-attributes, t
         self.filename: str = filename
         self.ppms_status_values: PPMSStatusValues = ppms_status_values
         self.daq: ziDAQServer = daq
-        self.nodes_to_evaluate: list[MFLILeafNodeInfo] = nodes_to_evaluate or []
-        self.nodes_to_evaluate_std: list[MFLILeafNodeInfo] = nodes_to_evaluate_std or []
-        self.nodes_to_evaluate_len: list[MFLILeafNodeInfo] = nodes_to_evaluate_len or []
-        self.nodes_in_header: list[MFLILeafNodeInfo] = nodes_in_header or []
+        self.nodes_to_evaluate: list[MFLIAbstractNode] = nodes_to_evaluate or []
+        self.nodes_to_evaluate_std: list[MFLIAbstractNode] = nodes_to_evaluate_std or []
+        self.nodes_to_evaluate_len: list[MFLIAbstractNode] = nodes_to_evaluate_len or []
+        self.nodes_in_header: list[MFLIAbstractNode] = nodes_in_header or []
         self.nodes_save_names: dict[str, str] = nodes_save_names or {}
         self.info_entries: list[tuple[str, str]] = info_entries or []
         self.force_new_file: bool = force_new_file

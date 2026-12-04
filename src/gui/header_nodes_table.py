@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QTableWidget, QTableWidgetItem, QLineEdit, QHeaderVi
 from PyQt6.QtCore import Qt
 
 if TYPE_CHECKING:
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
 
 class HeaderNodesTable(QTableWidget):
@@ -23,17 +23,17 @@ class HeaderNodesTable(QTableWidget):
 
     Parameters
     ----------
-    nodes : list[MFLILeafNodeInfo] | None
+    nodes : list[MFLIAbstractNode] | None
         The nodes which this table should hold.
 
     Attributes
     ----------
-    nodes : list[MFLILeafNodeInfo] | None
+    nodes : list[MFLIAbstractNode] | None
         The nodes which this table hold.
 
     """
 
-    def __init__(self, nodes: list[MFLILeafNodeInfo] | None = None) -> None:
+    def __init__(self, nodes: list[MFLIAbstractNode] | None = None) -> None:
         super().__init__(0, 1)
         self.setHorizontalHeaderLabels(["custom name"])
         vh = self.verticalHeader()
@@ -43,17 +43,17 @@ class HeaderNodesTable(QTableWidget):
         hh = self.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
 
-        self.nodes: list[MFLILeafNodeInfo] = nodes or []
+        self.nodes: list[MFLIAbstractNode] = nodes or []
         for node in self.nodes:
             self.add_row(node)
 
-    def add_row(self, node: MFLILeafNodeInfo) -> None:
+    def add_row(self, node: MFLIAbstractNode) -> None:
         """
         Adds a row to the table with a QLineEdit, in which the user can give the node a new name.
 
         Parameters
         ----------
-        node : MFLILeafNodeInfo
+        node : MFLIAbstractNode
             The node which should be added to the table.
 
         Returns
@@ -72,34 +72,34 @@ class HeaderNodesTable(QTableWidget):
         self.setCellWidget(row, 0, QLineEdit())
         self.cellWidget(row, 0).setText(node.path_sort_key)
 
-    def generate_save_dict(self) -> dict[MFLILeafNodeInfo, str]:
+    def generate_save_dict(self) -> dict[MFLIAbstractNode, str]:
         """
         Generates a dictionary, where each displayed node is mapped to the custom name the user gave
         the node.
 
         Returns
         -------
-        dict[MFLILeafNodeInfo, str]
+        dict[MFLIAbstractNode, str]
             The dictionary that maps the node to its designated custom name.
         """
 
-        result: dict[MFLILeafNodeInfo:str] = {}
+        result: dict[MFLIAbstractNode, str] = {}
         vh: QHeaderView = self.verticalHeader()
         for visual in range(self.rowCount()):
             row: int = vh.logicalIndex(visual)
-            node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
+            node: MFLIAbstractNode = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
             custom_name: str = self.cellWidget(row, 0).text()
             result.update({node: custom_name})
         return result
 
-    def repopulate(self, new_nodes: list[MFLILeafNodeInfo]) -> None:
+    def repopulate(self, new_nodes: list[MFLIAbstractNode]) -> None:
         """
         Repopulates the table with the new list of nodes. Nodes that are present in the new and old
         list will be kept, old ones removed and the missing ones from the new list added.
 
         Parameters
         ----------
-        new_nodes : list[MFLILeafNodeInfo]
+        new_nodes : list[MFLIAbstractNode]
             List of all new nodes that should be displayed in the table.
 
         Returns
@@ -108,7 +108,7 @@ class HeaderNodesTable(QTableWidget):
         """
 
         for row in reversed(range(self.rowCount())):
-            node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
+            node: MFLIAbstractNode = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
             if node.path_sort_key not in [new_node.path_sort_key for new_node in new_nodes]:
                 self.removeRow(row)
 
@@ -116,4 +116,4 @@ class HeaderNodesTable(QTableWidget):
             if node.path_sort_key not in [comp_node.path_sort_key for comp_node in self.nodes]:
                 self.add_row(node)
 
-        self.nodes: list[MFLILeafNodeInfo] = new_nodes
+        self.nodes: list[MFLIAbstractNode] = new_nodes

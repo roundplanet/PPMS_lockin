@@ -14,7 +14,6 @@ from PyQt6 import uic
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
 from zhinst.core import ziDAQServer, errors
 
-# from ..data.mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
 from ..data.mfli_node_container import MFLINodeContainer
 from .select_nodes_to_log_dialog import SelectNodesToLogDialog
 from .info_table import InfoTable
@@ -23,7 +22,7 @@ from .streaming_nodes_table import StreamingNodesTable
 
 if TYPE_CHECKING:
     from PyQt6.QtCore import QEvent
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
 
 class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
@@ -32,7 +31,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
 
     Attributes
     ----------
-    node_container : MFLILeafNodeInfoContainer
+    node_container : MFLINodeContainer
         The spinbox which shows the value of the coil radius.
     daq : ziDAQServer | None
         The DAQ server which settings should be configured.
@@ -60,7 +59,7 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
             self,
         )
 
-        self.node_container: MFLILeafNodeInfoContainer = MFLINodeContainer()
+        self.node_container: MFLINodeContainer = MFLINodeContainer()
         self.daq: ziDAQServer | None = None
         self.connected: bool = False
         self.connect_pb.clicked.connect(self.toggle_connection)
@@ -240,42 +239,42 @@ class DAQServerWidget(QWidget):  # pylint: disable=too-many-instance-attributes
         self.save_folder: str = text
         self.update_filename_le()
 
-    def generate_save_dict(self) -> dict[MFLILeafNodeInfo, str]:
+    def generate_save_dict(self) -> dict[MFLIAbstractNode, str]:
         """
         Generates the dictionary, where the custom name of each node is connected to the node
         itself.
 
         Returns
         -------
-        dict[MFLILeafNodeInfo, str]
+        dict[MFLIAbstractNode, str]
             The mapping between the node and it's custom name.
         """
 
-        header_save_dict: dict[MFLILeafNodeInfo, str] = self.header_nodes_table.generate_save_dict()
-        streaming_save_dict: dict[MFLILeafNodeInfo, str] = (
+        header_save_dict: dict[MFLIAbstractNode, str] = self.header_nodes_table.generate_save_dict()
+        streaming_save_dict: dict[MFLIAbstractNode, str] = (
             self.streaming_nodes_table.generate_save_dict()
         )
         return header_save_dict | streaming_save_dict
 
-    def generate_std_list(self) -> list[MFLILeafNodeInfo]:
+    def generate_std_list(self) -> list[MFLIAbstractNode]:
         """
         Generates the list of the nodes, which standard deviation should also be saved.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The list of the nodes, which standard deviation should also be saved.
         """
 
         return self.streaming_nodes_table.generate_std_list()
 
-    def generate_len_list(self) -> list[MFLILeafNodeInfo]:
+    def generate_len_list(self) -> list[MFLIAbstractNode]:
         """
         Generates the list of the nodes, which length should also be saved.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The list of the nodes, which length should also be saved.
         """
 

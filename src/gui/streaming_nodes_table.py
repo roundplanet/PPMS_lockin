@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import QTableWidget, QTableWidgetItem, QLineEdit, QHeaderVi
 from PyQt6.QtCore import Qt
 
 if TYPE_CHECKING:
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
 
 class StreamingNodesTable(QTableWidget):
@@ -23,19 +23,19 @@ class StreamingNodesTable(QTableWidget):
 
     Parameters
     ----------
-    nodes : list[MFLILeafNodeInfo] | None
+    nodes : list[MFLIAbstractNode] | None
         A list of all nodes, that should be displayed in the table. The default is None, which
         results in an empty list.
 
     Attributes
     ----------
-    nodes : list[MFLILeafNodeInfo]
+    nodes : list[MFLIAbstractNode]
         A list of nodes, which are displayed in the table.
 
 
     """
 
-    def __init__(self, nodes: list[MFLILeafNodeInfo] | None = None) -> None:
+    def __init__(self, nodes: list[MFLIAbstractNode] | None = None) -> None:
         super().__init__(0, 3)
         self.setHorizontalHeaderLabels(["custom name", "save std. dev.", "save len"])
         vh: QHeaderView = self.verticalHeader()
@@ -47,17 +47,17 @@ class StreamingNodesTable(QTableWidget):
         for col in (1, 2):
             hh.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
 
-        self.nodes: list[MFLILeafNodeInfo] = nodes or []
+        self.nodes: list[MFLIAbstractNode] = nodes or []
         for node in self.nodes:
             self.add_row(node)
 
-    def add_row(self, node: MFLILeafNodeInfo) -> None:
+    def add_row(self, node: MFLIAbstractNode) -> None:
         """
         Adds a row to the table with the contents of the specified node.
 
         Parameters
         ----------
-        node : MFLILeafNodeInfo
+        node : MFLIAbstractNode
             The node which should fill the new row.
 
         Returns
@@ -79,78 +79,78 @@ class StreamingNodesTable(QTableWidget):
             self.setCellWidget(row, 1, QCheckBox())
             self.setCellWidget(row, 2, QCheckBox())
 
-    def generate_save_dict(self) -> dict[MFLILeafNodeInfo, str]:
+    def generate_save_dict(self) -> dict[MFLIAbstractNode, str]:
         """
         Generates the dictionary from the contents of the table, which maps the nodes to their
         custom names.
 
         Returns
         -------
-        dict[MFLILeafNodeInfo, str]
+        dict[MFLIAbstractNode, str]
             The dicitonary, which maps the node to its costum name.
         """
 
-        result: dict[MFLILeafNodeInfo:str] = {}
+        result: dict[MFLIAbstractNode, str] = {}
         vh: QHeaderView = self.verticalHeader()
         for visual in range(self.rowCount()):
             row: int = vh.logicalIndex(visual)
-            node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
+            node: MFLIAbstractNode = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
             custom_name: str = self.cellWidget(row, 0).text()
             result.update({node: custom_name})
         return result
 
-    def generate_std_list(self) -> list[MFLILeafNodeInfo]:
+    def generate_std_list(self) -> list[MFLIAbstractNode]:
         """
         Generates a list of nodes, which standard deviation should also be saved in the measurement.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The list of nodes, where the standard deviation should be saved.
         """
 
-        result: list[MFLILeafNodeInfo] = []
+        result: list[MFLIAbstractNode] = []
         vh: QHeaderView = self.verticalHeader()
         for visual in range(self.rowCount()):
             row: int = vh.logicalIndex(visual)
             if isinstance(self.cellWidget(row, 1), QCheckBox):
                 if self.cellWidget(row, 1).isChecked():
-                    node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(
+                    node: MFLIAbstractNode = self.verticalHeaderItem(row).data(
                         Qt.ItemDataRole.UserRole
                     )
                     result.append(node)
         return result
 
-    def generate_len_list(self) -> list[MFLILeafNodeInfo]:
+    def generate_len_list(self) -> list[MFLIAbstractNode]:
         """
         Generates a list of nodes, which length should also be saved in the measurement.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The list of nodes, where the length should be saved.
         """
 
-        result: list[MFLILeafNodeInfo] = []
+        result: list[MFLIAbstractNode] = []
         vh: QHeaderView = self.verticalHeader()
         for visual in range(self.rowCount()):
             row: int = vh.logicalIndex(visual)
             if isinstance(self.cellWidget(row, 2), QCheckBox):
                 if self.cellWidget(row, 2).isChecked():
-                    node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(
+                    node: MFLIAbstractNode = self.verticalHeaderItem(row).data(
                         Qt.ItemDataRole.UserRole
                     )
                     result.append(node)
         return result
 
-    def repopulate(self, new_nodes: list[MFLILeafNodeInfo]):
+    def repopulate(self, new_nodes: list[MFLIAbstractNode]):
         """
         Removes all current nodes, which are not in the new list and adds the missing ones to the
         table.
 
         Parameters
         ----------
-        new_nodes : list[MFLILeafNodeInfo]
+        new_nodes : list[MFLIAbstractNode]
             The list of the new nodes, which should be displayed in the table.
 
         Returns
@@ -159,7 +159,7 @@ class StreamingNodesTable(QTableWidget):
         """
 
         for row in reversed(range(self.rowCount())):
-            node: MFLILeafNodeInfo = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
+            node: MFLIAbstractNode = self.verticalHeaderItem(row).data(Qt.ItemDataRole.UserRole)
             if node.path_sort_key not in [new_node.path_sort_key for new_node in new_nodes]:
                 self.removeRow(row)
 
@@ -167,4 +167,4 @@ class StreamingNodesTable(QTableWidget):
             if node.path_sort_key not in [node.path_sort_key for node in self.nodes]:
                 self.add_row(node)
 
-        self.nodes: list[MFLILeafNodeInfo] = new_nodes
+        self.nodes: list[MFLIAbstractNode] = new_nodes

@@ -18,8 +18,8 @@ from .header_box_delegate import HeaderBoxDelegate
 
 if TYPE_CHECKING:
     from zhinst.core import ziDAQServer
-    from ..data.mfli_leaf_node_info_container import MFLILeafNodeInfoContainer
-    from ..data.mfli_leaf_node_info import MFLILeafNodeInfo
+    from ..data.mfli_node_container import MFLINodeContainer
+    from ..data.mfli_abstract_node import MFLIAbstractNode
 
 DATA_ROLE = Qt.ItemDataRole.UserRole
 CHECKED = Qt.CheckState.Checked
@@ -34,7 +34,7 @@ class SelectNodesToLogDialog(QDialog):
 
     Parameters
     ----------
-    node_container : MFLILeafNodeInfoContainer
+    node_container : MFLINodeContainer
         The container filled with all nodes from the DAQ server.
     daq : ziDAQServer
         The DAQ server, which nodes are displayed in this dialog.
@@ -46,7 +46,7 @@ class SelectNodesToLogDialog(QDialog):
         corresponding checkboxes.
     daq : ziDAQServer
         The DAQ server, which nodes are displayed in this dialog.
-    node_container : MFLILeafNodeInfoContainer
+    node_container : MFLINodeContainer
         The container filled with all nodes from the DAQ server.
     tree_items : dict[str, QTreeWidgetItem]
         A dictionary which maps the path of a node to its corresponding represenative in the tree
@@ -56,7 +56,7 @@ class SelectNodesToLogDialog(QDialog):
 
     hidden: pyqtSignal = pyqtSignal()
 
-    def __init__(self, node_container: MFLILeafNodeInfoContainer, daq: ziDAQServer) -> None:
+    def __init__(self, node_container: MFLINodeContainer, daq: ziDAQServer) -> None:
         super().__init__()
         uic.loadUi(
             "/".join(os.path.abspath(__file__).split("\\")[:-1])
@@ -75,7 +75,7 @@ class SelectNodesToLogDialog(QDialog):
 
         self.old: dict[str, (int, int)] = {}
         self.daq: ziDAQServer = daq
-        self.node_container: MFLILeafNodeInfoContainer = node_container
+        self.node_container: MFLINodeContainer = node_container
         self.tree_items: dict[str, QTreeWidgetItem] = {}
         self.populate()
 
@@ -172,50 +172,50 @@ class SelectNodesToLogDialog(QDialog):
                 yield item
             it += 1
 
-    def get_checked_nodes(self) -> list[MFLILeafNodeInfo]:
+    def get_checked_nodes(self) -> list[MFLIAbstractNode]:
         """
         Gets all checked nodes. The state of the 'Only in header' checkbox
         won't influence the result.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The collected nodes.
         """
 
-        result: list[MFLILeafNodeInfo] = []
+        result: list[MFLIAbstractNode] = []
         for item in self._leaf_items():
             if item.checkState(0) == CHECKED:
                 result.append(item.data(0, DATA_ROLE))
         return result
 
-    def get_only_checked_nodes(self) -> list[MFLILeafNodeInfo]:
+    def get_only_checked_nodes(self) -> list[MFLIAbstractNode]:
         """
         Gets all checked nodes, where the checkbox in 'Only in header' is not
         ticked.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The collected nodes.
         """
 
-        result: list[MFLILeafNodeInfo] = []
+        result: list[MFLIAbstractNode] = []
         for item in self._leaf_items():
             if item.checkState(0) == CHECKED and item.checkState(1) == UNCHECKED:
                 result.append(item.data(0, DATA_ROLE))
         return result
 
-    def get_only_header_checked_nodes(self) -> list[MFLILeafNodeInfo]:
+    def get_only_header_checked_nodes(self) -> list[MFLIAbstractNode]:
         """
         Gets all checked nodes, where the checkbox in 'Only in header' is ticked.
 
         Returns
         -------
-        list[MFLILeafNodeInfo]
+        list[MFLIAbstractNode]
             The collected nodes.
         """
-        result: list[MFLILeafNodeInfo] = []
+        result: list[MFLIAbstractNode] = []
         for item in self._leaf_items():
             if item.checkState(0) == CHECKED and item.checkState(1) == CHECKED:
                 result.append(item.data(0, DATA_ROLE))
